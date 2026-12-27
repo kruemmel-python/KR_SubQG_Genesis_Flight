@@ -33,6 +33,7 @@
         return b.worldPos+Vec3{0,b.radius+42.,0};
     }
     void refreshPorts18(){
+        refreshRelays19();
         localPorts18.clear();
         for(int i=0;i<int(bodies.size());i++){
             auto& b=bodies[i];
@@ -77,20 +78,25 @@
         e.destroyed=false;e.state=v7::AIState::ATTACK;
     }
     bool interdict18(int i,uint32_t roll){
-        Vec3 p=galaxies[bodies[i].galaxyIdx].systemCenter+Vec3{0,540,470};
+        int style=career.hunt>=0?tactic19():int((journeys18+1)%6);
+        int host=bodies[i].galaxyIdx;
+        if(career.hunt>=0)host=(unsigned(career.contracts)/3) % std::min(int(galaxies.size()),3+rank19());
+        double angle=.97*style+.38*(career.contracts%13);
+        Vec3 p=galaxies[host].systemCenter+Vec3{470*std::sin(angle),540,470*std::cos(angle)};
         for(int attempt=0;attempt<16;attempt++,p.y+=60){
-            Vec3 q=p+Vec3{0,0,-84};
+            constexpr double ranges[]={84,61,143,98,114,127};
+            Vec3 q=p+v3_norm(Vec3{std::sin(angle),style==4?.66:0.,-std::cos(angle)})*ranges[style];
             if(!clearPoint17(p,10)||!clearPoint17(q,7)||cover17(p,q,3)<=1)continue;
             face18(p,q);
             v7::EnemyShip e;configure18(e,roll%3==2);
             e.galaxyIdx=bodies[i].galaxyIdx;
             scale19(e,career.hunt>=0?opponent19():std::max(rank19(),gate19(e.galaxyIdx)));
             e.px=e.homeX=q.x;e.py=e.homeY=q.y;e.pz=e.homeZ=q.z;
-            e.fx=0;e.fy=0;e.fz=1;
+            auto look=v3_norm(p-q);e.fx=look.x;e.fy=look.y;e.fz=look.z;
             enemies.push_back(e);
-            raidFrom18=departure18;raidTo18=bodies[i].id;raid18=true;
+            raidFrom18=departure18;raidTo18=bodies[i].id;raid18=true;nameRaider19();
             battle17=6;fx.play(fx.Alert,.6f);
-            set_status("Piraten!   L erfassen   /   K Laser   /   1 Rakete   /   Flucht ab 200 u",5);
+            set_status(std::string("Piraten   /   ")+styles19[style]+"   /   L K 1   /   Flucht ab 200 u",5);
             return true;
         }
         return false;
@@ -167,7 +173,7 @@
             roll^=roll>>16;
             if(int(roll%100)<risk){
                 if(!interdict18(i,roll/100)){set_status("Sprungkorridor blockiert",2);return false;}
-                ++journeys18;return true;
+                ++journeys18;nameRaider19();return true;
             }
             ++journeys18;
         }
@@ -212,10 +218,12 @@
                    e.hull<=0||e.hull>e.maxHull||e.shield<0||e.shield>e.maxShield||e.fireCooldown<0||e.fireCooldown>3||
                    !v3_finite(enemyPos17(e))||!v3_finite({e.vx,e.vy,e.vz})||v3_len(ship.pos-enemyPos17(e))>201)return false;
                 e.homeX=e.px;e.homeY=e.py;e.homeZ=e.pz;
-                enemies.push_back(e);
+                enemies.push_back(e);nameRaider19();
             }
             for(auto& beacon:sysBeacons){if(!(in>>beacon.scanned))return false;scannedCount+=beacon.scanned;}
-            if(!(in>>tag)||tag!="END18")return false;
+            if(!(in>>tag))return false;
+            if(tag=="FLIGHT19"&&(!readFree19(in)||!(in>>tag)))return false;
+            if(tag!="END18")return false;
         }
         refreshPorts18();return true;
     }
@@ -230,5 +238,5 @@
                <<e.hull<<" "<<e.shield<<" "<<e.px<<" "<<e.py<<" "<<e.pz<<" "<<e.vx<<" "<<e.vy<<" "<<e.vz<<" "<<e.fireCooldown<<"\n";
         }
         for(const auto& beacon:sysBeacons)out<<beacon.scanned<<" ";
-        out<<"END18\n";
+        writeFree19(out);out<<"END18\n";
     }

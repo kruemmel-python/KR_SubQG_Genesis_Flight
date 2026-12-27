@@ -1,0 +1,25 @@
+PASS relay in deep space
+PASS relay transaction
+PASS station collision
+PASS relay in deep space
+PASS relay transaction
+PASS sell ore
+PASS station collision
+PASS relay in deep space
+PASS relay transaction
+PASS station collision
+PASS pirate battery
+PASS pirate battery
+PASS pirate battery
+PASS pirate battery
+PASS idle safe
+PASS save active pack
+travel 420.208 rest 0 speed 29.2828 position 9000,9000,7268.25 hp 100 60s rank 0 waves 2 largest 1 fired 1
+PASS manual flight intercept
+PASS jump clears pursuit
+PASS idle safe
+PASS save active pack
+travel 0 rest 1.15 speed 81.8196 position 9000,9000,4161.29 hp 100 60s rank 4 waves 3 largest 4 fired 1
+PASS manual flight intercept
+PASS jump clears pursuit
+PASS six tactics and four vanguard variants

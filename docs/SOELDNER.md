@@ -1,5 +1,7 @@
 # Genesis Flight V19 · Vom Abenteurer zum Platinpiloten
 
+[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](FREIFLUG.md)
+
 [Karriereprüfung, Aufstiegszeiten und Messdaten](KARRIERE.md)
 
 Starte mit **1** im Hauptmenü. Öffne im Flug mit **4** die Söldnerzentrale. Wähle mit ↑ und ↓ ein Kopfgeld. **Enter** springt direkt ins Kampfgebiet beim ersten System. **Esc** schließt die Zentrale. Das Duell lässt sich bei aktiver Unverwundbarkeit erst starten, wenn du diese mit **I** ausgeschaltet hast.
@@ -46,7 +48,7 @@ Die sechs Abzeichen leuchten bei Erfüllung auf. Feuertaufe erhältst du für de
 
 ## Handel nebenbei
 
-Du kannst Platin ohne Handel erreichen. Eine normale Patrouille (**3**) bringt pro Abschuss 10 Ruf, ein Systempirat 25 und ein abgewehrter Handelsüberfall 20. Bei Unverwundbarkeit entfällt dieser Kampfruf. Eine abgeschlossene Auftragslieferung bringt 5 Ruf. Kopfgelder geben ausschließlich den Ruf aus der Tabelle.
+Du kannst Platin ohne Handel erreichen. Ein regulärer Abschuss bringt 10 Ruf, ein Systempirat 25 und ein abgewehrter Handelsüberfall 20. Bei Unverwundbarkeit entfällt dieser Kampfruf. Eine abgeschlossene Auftragslieferung bringt 5 Ruf. Kopfgelder geben ausschließlich den Ruf aus der Tabelle.
 
 **B** registriert einen Planeten. Mit **6** erreichst du den Hafen und den Markt, **7** zeigt die Fracht. Ein Kopfgeld lässt deine Fracht und deinen Geleitschutzauftrag bestehen. Den Geleitschutz erfüllst du auf der eigentlichen Handelsroute. [Handelsanleitung](PLANETERA_CONTROLS.md)
 

@@ -793,6 +793,7 @@ struct UniverseV4 {
 #include "dock17.hpp"
 #include "ports18.hpp"
 #include "merc19.hpp"
+#include "frontier19.hpp"
 
     void spawn_explosion(const Vec3& p, double sc = 1.0) {
         spatial17(sc>.5?fx.Detonate:fx.Hull,p,sc>.5?.79f:.24f,sc>1.5?.73f:sc>.5?1.f:1.55f);
@@ -895,7 +896,10 @@ struct UniverseV4 {
             Vec3 ep{e.px, e.py, e.pz}, ev{e.vx, e.vy, e.vz};
             Vec3 toP = ship.pos - ep; double distP = v3_len(toP);
             Vec3 desiredDir{};
-            if (distP > e.detectRange) {
+            if(withdrawing19(e)){
+                e.state=v7::AIState::RETREAT;
+                desiredDir=v3_norm(ep-ship.pos);
+            } else if (distP > e.detectRange) {
                 e.state = v7::AIState::PATROL;
                 e.patrolPhase += dt * 0.4;
                 Vec3 goal{e.homeX + std::cos(e.patrolPhase)*55.0, e.homeY + std::sin(e.patrolPhase*0.7)*14.0, e.homeZ + std::sin(e.patrolPhase)*55.0};
@@ -913,7 +917,7 @@ struct UniverseV4 {
                     e.fireCooldown = e.fireInterval;
                     Vec3 aim = v3_norm(toP);
                     v7::Projectile pr; pr.active = true; pr.ownerId = (int)ei;
-                    if(pirate18(e)||guard19(e))pirateVolley19(e,int(ei),ep,aim);
+                    if(free19(e)||pirate18(e)||guard19(e))pirateVolley19(e,int(ei),ep,aim);
                     else {
                     Vec3 st = ep + aim * (e.hitRadius + 2.0);
                     pr.px = st.x; pr.py = st.y; pr.pz = st.z;
@@ -924,6 +928,8 @@ struct UniverseV4 {
                     }
                 }
             }
+            if((pirate18(e)||free19(e))&&e.state==v7::AIState::ATTACK)
+                desiredDir=tactics19(e,toP,distP,desiredDir,dt);
             Vec3 ag = gravityEnabled ? sample_field(ep).accTotal : Vec3{};
             ev += (desiredDir * e.thrust + ag) * dt;
             ev *= std::exp(-0.75 * dt);
@@ -1238,10 +1244,10 @@ struct UniverseV4 {
         selectedTarget = 0;
         ship=Ship{};yard=Yard17{};yard.apply(ship);
         economy.reset(seed);visited18.clear();localPorts18.clear();departure18.clear();
-        career={};raid18=false;raidFrom18.clear();raidTo18.clear();pirateCooldown18=0;journeys18=0;
+        flight19={};guide19=-1;offer19=0;relaySystems19=-1;relays19.clear();career={};raid18=false;raidFrom18.clear();raidTo18.clear();pirateCooldown18=0;journeys18=0;
         clear_combat17();autoTarget17=false;preferredRack17=0;
         spawn_v7_entities();
-        ship.reset_safe({0.0, 280.0, -480.0});
+        ship.reset_safe({0.0, 280.0, -480.0});refreshRelays19();flight19.rest=0;
         prevPos = ship.pos;
         smoothCamLocal = {0.0, 3.8, 14.0};
     }
@@ -1665,9 +1671,11 @@ struct UniverseV4 {
         }
         if (activeFlight) {
             prevPos = ship.pos;
+            const bool freeFlight=!raid18;const Vec3 start=ship.pos;
             step_physics(fixedDt, thr, pi, ya, ro, boost);border19();
             step_v7_combat(fixedDt);
             step18(fixedDt);
+            if(freeFlight&&!raid18)stepFree19(fixedDt,v3_len(ship.pos-start),v3_len2(thr)>.01||ship.throttle>.05);
         }
         step_cosmic(fixedDt);
     }
@@ -1701,8 +1709,8 @@ struct UniverseV4 {
         for (const auto& s : scanLog) out << s.bodyId << " " << s.localFieldMag << "\n";
         out << missions.size() << "\n";
         for (const auto& m : missions) out << m.id << " " << (int)m.status << " " << m.progress << "\n";
-        out << (enemies.size()-size_t(raid18)) << "\n";
-        for (const auto& e : enemies) if(!pirate18(e))out << e.id << " " << (e.destroyed?1:0) << " " << e.hull << "\n";
+        out << (enemies.size()-size_t(raid18)-freeCount19()) << "\n";
+        for (const auto& e : enemies) if(!pirate18(e)&&!free19(e))out << e.id << " " << (e.destroyed?1:0) << " " << e.hull << "\n";
         out << discoveredSectors.size() << "\n";
         for (const auto& sec : discoveredSectors) out << sec.sx << " " << sec.sy << " " << sec.sz << " " << (sec.visited?1:0) << " " << (sec.isEmergentEvent?1:0) << "\n";
         // V8 persistence: multi-stage cosmic evolution state & deduplicated event ledger
@@ -1718,8 +1726,8 @@ struct UniverseV4 {
         out<<"NAV10 "<<navTargets.at(selectedTarget).id<<" "<<galaxies.size()<<"\n";
         for(const auto& g:galaxies)out<<g.id<<" "<<g.discovered<<" "<<g.status<<" "<<g.bornAtTime<<" "<<g.sourceEnergy<<"\n";
         yard.write(out,ship);
-        out<<"FLEET17 "<<autoTarget17<<" "<<preferredRack17<<" "<<enemiesKilled<<" "<<(enemies.size()-size_t(raid18))<<"\n";
-        for(auto& e:enemies)if(!pirate18(e))out<<e.id<<" "<<e.shield<<" "<<e.px<<" "<<e.py<<" "<<e.pz<<" "<<e.vx<<" "<<e.vy<<" "<<e.vz<<"\n";
+        out<<"FLEET17 "<<autoTarget17<<" "<<preferredRack17<<" "<<enemiesKilled<<" "<<(enemies.size()-size_t(raid18)-freeCount19())<<"\n";
+        for(auto& e:enemies)if(!pirate18(e)&&!free19(e))out<<e.id<<" "<<e.shield<<" "<<e.px<<" "<<e.py<<" "<<e.pz<<" "<<e.vx<<" "<<e.vy<<" "<<e.vz<<"\n";
         out<<"END17\n";write19(out);write18(out);
         out.close();
         if(!out.good())return false;
@@ -2222,6 +2230,8 @@ static int run_selftest(const fs::path& rootDir){
 #include <memory>
 #include "planetera_tests.hpp"
 #include "merc_tests19.hpp"
+#include "frontier_tests19.hpp"
+#include "testpilot19.hpp"
 #include "balance19.hpp"
 #include "photo.hpp"
 #include "yard_ui17.hpp"
@@ -2238,6 +2248,8 @@ int main(int argc, char* argv[]) {
     for(int i=1;i<argc;i++){
         std::string option=argv[i];
         if(option=="--balance19")return balance19(i+1>=argc||std::string(argv[i+1])!="fixed",i+1<argc&&std::string(argv[i+1])=="strafe");
+        if(option=="--testpilot")return checkTestPilot19();
+        if(option=="--flight-test")return checkFlight19(rootDir);
         if(option=="--merc-test")return checkMerc19(rootDir);
         if(option=="--planetera-test")return checkPlanetera(rootDir,i+1<argc?fs::path(argv[i+1]):fs::path{});
         if(option=="--music-test")return fx.music.test(rootDir)?0:45;
@@ -2374,7 +2386,7 @@ int main(int argc, char* argv[]) {
     ObjMesh meshShip, meshAst[3], meshAstLod1, meshBeacon, meshEnemyInt, meshEnemyHeavy, meshStation;
     std::unordered_map<std::string,ObjMesh> fleet17;
     for(std::string id:{"fighter17","corvette17","titan17","pulse17","heavy17","photonrack17","seekerack17","shield17","boost17","photon17","seeker17","trade_hub","trade_post","trade_rig","trade_hub_lod","trade_post_lod","trade_rig_lod",
-        "pirate_wespe","pirate_hornisse","pirate_jagdfalke","pirate_belagerer","pirate_dreadnought","cargo_ore","cargo_tech","cargo_food","cargo_gas"}){
+        "pirate_mantis","pirate_reaver","pirate_hammer","pirate_hydra","haven_ring","haven_market","haven_forge","pirate_wespe","pirate_hornisse","pirate_jagdfalke","pirate_belagerer","pirate_dreadnought","cargo_ore","cargo_tech","cargo_food","cargo_gas"}){
         auto& m=fleet17[id];
         m.load_from_obj(expDir/(id+".obj"));
         if(!m.loaded||!fs::exists(expDir/(id+".mtl"))){
@@ -2398,6 +2410,7 @@ int main(int argc, char* argv[]) {
 
     std::cout<<"BUILD " SQG_VERSION " exe="<<argv[0]<<" assets_ms="<<(SDL_GetTicksNS()-loadStart)/1.e6<<"\n";
     UniverseV4 world;
+    TestPilot19 testPilot;
     world.eventLogPath=rootDir/"docs"/"universe_events.log";
     struct StopAudio {~StopAudio(){fx.stop();}} stopAudio;
     if(soundCheck){
@@ -2418,6 +2431,7 @@ int main(int argc, char* argv[]) {
     }
     bool preserved18=false;
     auto saveFlight18=[&](){
+        if(testPilot.active())return false;
         std::error_code ec;
         if(!preserved18&&fs::exists(saveFile,ec)){
             auto backup=saveFile;
@@ -2483,10 +2497,12 @@ int main(int argc, char* argv[]) {
         if(inMenu){
             if(action==QuitGame)running=false;
             if(action==NewGame){
+                testPilot.restore(world);
                 world.populate(menuSeed,menuMode);inMenu=false;
                 world.set_status("M Karte    H Station    F10 Hilfe    8/9 Ton    0 Stumm",4);
             }
             if(action==LoadGame){
+                testPilot.restore(world);
                 if(resumeGame()){inMenu=false;world.set_status("Spielstand geladen",3);}
                 else {fx.play(fx.Deny,.3f);world.set_status("Spielstand fehlt, ist beschädigt oder inkompatibel",3);}
             }
@@ -2560,6 +2576,7 @@ int main(int argc, char* argv[]) {
                 }
                 continue;
             }
+            if(ev.type==SDL_EVENT_KEY_DOWN&&TestPilot19::chord(ev.key)&&(inMenu||world.yard.open||world.mapOpen||world.missionOpen||world.showHelp||radio.open||trade.open||board19||photoMode))continue;
             pad17.event(ev,(board19||trade.open)?Gamepad17::Trade:radio.open?Gamepad17::Radio:world.yard.open?Gamepad17::Hangar:inMenu?Gamepad17::Menu:world.missionOpen?Gamepad17::Orders:world.mapOpen?Gamepad17::Chart:Gamepad17::Flight,sessionStarted);
             if(board19&&ev.type!=SDL_EVENT_QUIT&&ev.type!=SDL_EVENT_WINDOW_RESIZED){
                 if(ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat){
@@ -2604,16 +2621,19 @@ int main(int argc, char* argv[]) {
                 world.refreshPorts18();
                 auto id=world.near18();
                 if(world.raid18)world.set_status("Piraten!   Erst kämpfen oder entkommen",2);
+                else if(!cargo&&world.docked19())world.service19();
                 else if(cargo||!id.empty()){
                     if(!id.empty())world.departure18=id;
                     mouseLook=false;trade.show(id,cargo);
                 }else if(auto port=world.near18(175);!port.empty()){
                     if(world.target18(port))world.warp_to_selected();
-                }else world.set_status("Erst B scannen   /   M Karte   /   T Ziel   /   N zum Hafen",4);
+                }else world.service19();
                 continue;
             }
+            if(!inMenu&&!world.mapOpen&&!world.missionOpen&&!world.yard.open&&!radio.open&&!photoMode&&
+               ev.type==SDL_EVENT_KEY_DOWN&&testPilot.handle(world,ev.key))continue;
             if(world.raid18&&!inMenu&&!world.mapOpen&&!radio.open&&ev.type==SDL_EVENT_KEY_DOWN&&
-                (ev.key.key==SDLK_3||ev.key.key==SDLK_Y||ev.key.key==SDLK_HOME||ev.key.key==SDLK_BACKSPACE)){
+                (ev.key.key==SDLK_Y||ev.key.key==SDLK_HOME||ev.key.key==SDLK_BACKSPACE)){
                 world.set_status("Sprungsperre   /   Pirat besiegen oder 200 u Abstand",3);continue;
             }
             if(ev.type==SDL_EVENT_KEY_DOWN&&(ev.key.key==SDLK_PERIOD||(!radio.open&&!world.yard.open&&ev.key.key==SDLK_5))){
@@ -2647,15 +2667,15 @@ int main(int argc, char* argv[]) {
                     world.yard.key(ev.key.key,world.ship);
                     if(!world.yard.open)fx.play(fx.Dock,.35f,1.32f);
                     else if(creditBefore!=world.ship.credits)fx.play(fx.Reward,.35f,1.23f);
-                    else if(world.yard.confirm)fx.play(fx.Ping,.3f);
+                    else if(world.yard.confirm||world.yard.swapPending)fx.play(fx.Ping,.3f);
                     else if(world.yard.note.empty())fx.play(fx.Click,.38f);
-                    else if(world.yard.note=="Montiert"||world.yard.note=="Ausgebaut und eingelagert"||world.yard.active!=prior)fx.play(fx.Mount,.44f);
+                    else if(world.yard.note.starts_with("Montiert")||world.yard.note=="Ausgebaut und eingelagert"||world.yard.active!=prior)fx.play(fx.Mount,.44f);
                     else fx.play(fx.Deny,.27f);
                     if(world.yard.active!=prior){
                         world.smoothCamLocal=Vec3{0,3.8,14}*(Yard17::hulls[world.yard.active].camera/14.);
                         world.ship.fireCooldown=world.ship.shieldDelay=0;
                     }
-                    if(!world.yard.open)world.set_status("Startfreigabe   /   [3] Patrouille     [F5] Speichern");
+                    if(!world.yard.open)world.set_status("Startfreigabe   /   [4] Söldner     [F5] Speichern");
                 }
                 continue;
             }
@@ -2795,8 +2815,8 @@ int main(int argc, char* argv[]) {
                         world.autoTarget17=!world.autoTarget17;
                         world.set_status(world.autoTarget17?"Zielwechsel automatisch":"Zielwechsel manuell");
                     }
-                    else if(k==SDLK_2&&!ev.key.repeat)world.cycleRack17();
-                    else if(k==SDLK_3&&!ev.key.repeat&&!world.paused)world.sortie17();
+                    else if(k==SDLK_2&&!ev.key.repeat){if(world.docked19()&&world.docked19()->kind&&!world.raid18)world.offer19^=1;else world.cycleRack17();}
+
                     else if(k==SDLK_1&&!ev.key.repeat&&!world.paused)world.launch17();
                     else if(k==SDLK_K&&!world.paused&&!ev.key.repeat)world.fire_player_weapon();
                     else if (k==SDLK_B) world.try_scan_nearest(0.35);
@@ -3347,6 +3367,13 @@ int main(int argc, char* argv[]) {
                     glPopMatrix();
                 }
             }
+            for(auto& relay:world.relays19){
+                Vec3 p=relay.pos-origin;if(v3_len2(p-camEye)>1100.*1100.)continue;
+                glPushMatrix();glTranslated(p.x,p.y,p.z);
+                RayTree::objectKey=relay.key;
+                fleet17.at(world.craft19[4+relay.kind]).draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,.01f);
+                glPopMatrix();
+            }
             for(auto& port:world.localPorts18){
                 Vec3 p=port.pos-origin;double range=v3_len(p-camEye);
                 if(range>950.)continue;
@@ -3366,7 +3393,11 @@ int main(int argc, char* argv[]) {
                 glPushMatrix(); glTranslated(ep.x, ep.y, ep.z); glRotated(yaw, 0, 1, 0);
                 glRotated(std::asin(std::clamp(e.fy,-1.0,1.0))*57.2957795,1,0,0);
                 RayTree::objectKey=300+int(&e-world.enemies.data());
-                if(world.pirate18(e)||world.guard19(e)){
+                if(int model=world.model19(e);model>=0){
+                    double factor=e.hitRadius/world.flightRadii19[model];glScaled(factor,factor,factor);
+                    fleet17.at(world.craft19[model]).draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,.012f);
+                }
+                else if(world.pirate18(e)||world.guard19(e)){
                     int tier=world.pirateTier19(e);
                     double factor=e.hitRadius/(tier>=3?5.4:3.8);
                     glScaled(factor,factor,factor);
@@ -3643,14 +3674,14 @@ int main(int argc, char* argv[]) {
                 drawTxt(hx + 22, hy + 106*uS, 15, "H  ·  Station & Aufträge  |  M  ·  3D-Universumskarte", 0.84f, 0.92f, 0.98f);
                 drawTxt(hx + 22, hy + 132*uS, 15, "T / N  ·  Ziel / Sprung  |  V  ·  Forschung  |  F3  ·  Grav-Modell", 0.84f, 0.92f, 0.98f);
                 drawTxt(hx + 22, hy + 158*uS, 15, "F4  ·  UI-Skalierung (" + std::to_string((int)(kUiScales[world.uiScaleIdx]*100)) + "%)  |  F5 / F9  ·  Speichern / Laden", 0.72f, 0.94f, 0.82f);
-                drawTxt(hx+22,hy+184*uS,14,"3 Patrouille   L Ziel   Z Wechsel   U Freigabe   F8 Auto",.8f,.94f,1);
+                drawTxt(hx+22,hy+184*uS,14,"4 Söldner   L Ziel   Z Wechsel   U Freigabe   F8 Auto",.8f,.94f,1);
                 drawTxt(hx+22,hy+210*uS,14,"1 Rakete   2 Werfer   5 Musik   Y Werft   8/9 FX   0 Stumm",.8f,.94f,1);
                 drawTxt(hx+22,hy+(pad17.dev?328:236)*uS,14,std::string("F1   Grafikqualität   /   ")+(world.quality==0?"Niedrig":world.quality==1?"Mittel":"Hoch")+"      F2   VSync      F11   Pathtracing",.95f,.84f,.45f);
-                drawTxt(hx+22,hy+(pad17.dev?350:259)*uS,14,"4 Söldner   /   6 Markt   /   7 Fracht   /   B Scan   /   N Reise",.36f,1,.84f);
+                drawTxt(hx+22,hy+(pad17.dev?350:259)*uS,14,"4 Söldner   /   6 Station & Markt   /   2 Angebot   /   7 Fracht   /   B Scan   /   N Reise",.36f,1,.84f);
                 if(pad17.dev){
                     drawTxt(hx+22,hy+236*uS,14,pad17.nintendo()?"Stick L Schub   R Blick   ZL Boost   ZR Laser   L/R Rolle":"Pad   LS Schub   RS Blick   LT Boost   RT Laser   LB/RB Rolle",.4f,1,.84f);
                     drawTxt(hx+22,hy+258*uS,14,pad17.nintendo()?"Y Ziel   X Wechsel   A Lösen   B Rakete   + Pause":"X Ziel   Y Wechsel   B Lösen   A Rakete   Start Pause",.4f,1,.84f);
-                    drawTxt(hx+22,hy+280*uS,14,"Kreuz   oben Patrouille   unten Auftrag   links Werft   rechts Karte",.4f,1,.84f);
+                    drawTxt(hx+22,hy+280*uS,14,"Kreuz   unten Auftrag   links Werft   rechts Karte",.4f,1,.84f);
                     drawTxt(hx+22,hy+302*uS,14,pad17.nintendo()?"Minus + B Scan   Y Werfer   X Auto   A Menü   Plus Hilfe":"Back + A Scan   X Werfer   Y Auto   B Menü   Start Hilfe",.4f,1,.84f);
                 }
         };
@@ -3964,22 +3995,24 @@ int main(int argc, char* argv[]) {
             if (world.showHelp) drawControls17();
             else {
                 draw_hud_rect(0,winH-31*uS,winW,31*uS,.008f,.019f,.04f,.86f);
-                drawTxt(16, (float)winH - 28*uS, 12, pad17.rockCandy?"[Minus + R] Söldner   [Aufnahme / Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.nintendo()?"[Minus + R] Söldner   [Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.dev?"[Back + RB] Söldner   [Back] Hilfe   [5] Musik    [X] Ziel    [A] Rakete    [RT] Laser    [Kreuz links] Werft":"[F10] Hilfe   [5] Musik   [M] Karte   [H] Aufträge   [Y] Werft   [3] Patrouille   [F7] Foto   [F11] Licht", 0.62f, 0.72f, 0.84f, 0.78f);
+                drawTxt(16, (float)winH - 28*uS, 12, pad17.rockCandy?"[Minus + R] Söldner   [Aufnahme / Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.nintendo()?"[Minus + R] Söldner   [Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.dev?"[Back + RB] Söldner   [Back] Hilfe   [5] Musik    [X] Ziel    [A] Rakete    [RT] Laser    [Kreuz links] Werft":"[F10] Hilfe   [5] Musik   [M] Karte   [H] Aufträge   [Y] Werft   [4] Söldner   [F7] Foto   [F11] Licht", 0.62f, 0.72f, 0.84f, 0.78f);
             }
             if(!world.showHelp){
                 auto id=world.near18(175);
                 float y=world.researchMode?247*uS:139*uS;
                 std::string line="[7] Fracht   "+std::to_string(world.economy.used(world.yard.active))+" / "+std::to_string(Planetera::capacity[world.yard.active]);
                 auto to=world.navTargets[world.selectedTarget].id;
-                if(world.raid18)line=(world.career.hunt>=0?std::string(world.calls19[world.opponent19()]):std::string("PIRAT"))+"   /   "+f1(v3_len(world.ship.pos-world.enemyPos17(world.enemies.back())))+" u   /   Flucht ab 200 u";
+                if(world.raid18)line=(world.enemies.back().name+" / "+world.styles19[world.tactic19()])+"   /   "+f1(v3_len(world.ship.pos-world.enemyPos17(world.enemies.back())))+" u   /   Flucht ab 200 u";
+                else if(world.freeCount19())line=world.flight19.distance>=420?"Piraten im Rückzug":"Flucht   "+std::to_string(int(world.flight19.distance))+" / 420 u   L Ziel";
                 else if(world.economy.markets.count(to))line+="    Risiko "+std::to_string(world.chance18(to))+" %";
-                std::string hint="B   Planet scannen    /    M   Karte";
+                std::string hint=world.relayHint19();
                 if(world.raid18)hint="L   Erfassen     K   Laser     1   Rakete";
-                else if(world.rank19()<world.gate19(nt.galaxyIdx))hint=std::string("Gesperrt   /   Erreiche erst ")+world.ranks19[world.gate19(nt.galaxyIdx)];
+                else if(world.docked19())hint=world.relayHint19();
+                else if(world.guide19<0&&world.rank19()<world.gate19(nt.galaxyIdx))hint=std::string("Gesperrt   /   Erreiche erst ")+world.ranks19[world.gate19(nt.galaxyIdx)];
                 else if(!id.empty()){
                     auto i=world.body18(id);auto d=v3_len(world.ship.pos-world.portPos18(i));
                     hint="[6] "+std::string(d<=48?"Markt":"Anflug")+"   "+world.bodies[i].name+"   "+f1(d)+" / 48 u";
-                }else if(world.economy.markets.count(to))hint="[N]   Handelsstation anfliegen";
+                }else if(world.economy.markets.count(to)&&world.guide19<0)hint="[N]   Handelsstation anfliegen";
                 draw_hud_rect(rx,y,rw,77*uS,.016f,.042f,.068f,.91f);
                 panelText(rx+12*uS,y+5*uS,rw-24*uS,14,line);
                 panelText(rx+12*uS,y+28*uS,rw-24*uS,14,hint);
@@ -4012,6 +4045,11 @@ int main(int argc, char* argv[]) {
                 draw_hud_rect(x-8,y-3,tw+16,20*uS,.01f,.025f,.045f,.91f);
                 drawTxt(x,y,size,world.statusMsg,.99f,.89f,.52f);
             }
+        }
+        if(testPilot.active()){
+            const float x=(winW-232*uS)*.5f;
+            draw_hud_rect(x,4*uS,232*uS,23*uS,.34f,.09f,.012f,.97f);
+            drawTxt(x+10*uS,6*uS,14,"TESTFLUG   /   kein Speichern",1,.84f,.3f);
         }
         glEnable(GL_DEPTH_TEST);
 

@@ -1,0 +1,56 @@
+{
+  "schema": "game_dev.result.v1",
+  "operation": "asset.inspect",
+  "ok": true,
+  "data": {
+    "filePath": "docs/frontier19/haven_market.glb",
+    "fileBytes": 98860,
+    "generator": "glTF-Transform v4.5.1",
+    "meshCount": 43,
+    "primitiveCount": 43,
+    "vertexCount": 3072,
+    "triangleCount": 1876,
+    "undrawnMeshCount": 0,
+    "undrawnPrimitiveCount": 0,
+    "undrawnTriangleCount": 0,
+    "sceneGraphFallback": false,
+    "materialCount": 4,
+    "textureCount": 0,
+    "textureResolutions": [],
+    "boundingBox": {
+      "min": [
+        -11.63115406036377,
+        -4.98841667175293,
+        -4.581198692321777
+      ],
+      "max": [
+        11.63115406036377,
+        8.437041282653809,
+        4.581198692321777
+      ],
+      "sizeMeters": [
+        23.26230812072754,
+        13.425457954406738,
+        9.162397384643555
+      ]
+    },
+    "boundingBoxEmpty": false,
+    "hasUVs": false,
+    "hasNormals": true,
+    "hasTangents": false,
+    "pbr": {
+      "hasBaseColorTexture": false,
+      "hasMetallicRoughnessTexture": false,
+      "hasNormalTexture": false,
+      "hasOcclusionTexture": false,
+      "hasEmissiveTexture": false
+    },
+    "animationCount": 0,
+    "hasSkin": false,
+    "warnings": [
+      "glTF reader: Missing optional extension, \"KHR_materials_emissive_strength\".",
+      "43 of 43 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
+      "no base colour texture on any material: the asset is untextured and will read as flat colour"
+    ]
+  }
+}

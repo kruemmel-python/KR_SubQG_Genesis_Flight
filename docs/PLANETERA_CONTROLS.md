@@ -1,5 +1,7 @@
 # Planetera bedienen
 
+[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](FREIFLUG.md)
+
 ## Zum Terminal
 
 Scanne im Flug mit B einen Planeten vollständig. Der Scan registriert ihn beim Handelsnetz. Auf der Karte M wählst du einen gescannten Körper, setzt mit T das Ziel und springst mit N. Mit 6 öffnest du am Terminal Planetera. Ist ein bekanntes Terminal in der Nähe, aber noch außer Reichweite, kann 6 den Anflug einleiten. Nach der Ankunft noch einmal 6 drücken.

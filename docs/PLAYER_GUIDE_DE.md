@@ -1,5 +1,7 @@
 # Genesis Flight V19 · Söldner
 
+[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](FREIFLUG.md)
+
 [Karriere und Kampfaufträge](SOELDNER.md) mit 4 im Flug öffnen.
 
 Entpacke das gesamte Windows-ZIP in einen beschreibbaren Ordner. Öffne START_GENESIS_FLIGHT.cmd. Mit 1 startest du neu, mit 2 lädst du. **F1** schaltet die Grafikqualität zwischen Niedrig, Mittel und Hoch um.
@@ -70,9 +72,9 @@ Das [bebilderte V17-Grundhandbuch](Spielanleitung_V17.pdf) erklärt die vorhande
 Im Hauptmenü startet **1** eine neue Runde und **2** setzt den gespeicherten Flug fort. Du beginnst mit dem Forschungsschiff ARC, 120 CR, einem Pulslaser und einem Photonenrohr.
 
 1. Öffne mit **H** die Aufträge. Wähle mit den Pfeiltasten den zweiten Auftrag und bestätige mit **Enter**. Schließe mit H.
-2. **3** versetzt dich auf einen freien Anflug zur Patrouille und stoppt deinen bisherigen Flug. Drücke **L** und feuere mit **K**. Sobald die Zielklammer grün ist, drücke **1**. Nach dem Abschuss kannst du erneut mit 3 anfliegen. **P** pausiert den Flug.
+2. Fliege im ersten System in die Nähe von HELIOS-SQG und suche die beiden Raider. Drücke **L** und feuere mit **K**. Sobald die Zielklammer grün ist, drücke **1**. Für den zweiten Abschuss suche den anderen Raider. **P** pausiert den Flug.
 3. **Z** wechselt den Gegner, **U** löst das Ziel. **F8** aktiviert den automatischen Wechsel bei Verlust. **2** wechselt den Werfertyp bei gemischter Montage. Die Karte **M** behält ihr eigenes Reiseziel.
-4. **Y** bringt dich zur Station und öffnet die Werft. Die Simulation ruht. Probiere **4**, dann zweimal **Enter** für ein Flux-Schild zu 105 CR. **E** montiert es am passenden Platz. **7** zeigt die Montage. Mit **A/D** drehst du die Vorschau. Die Pfeiltasten links und rechts wählen einen Platz. **X** baut das Modul aus.
+4. **Y** bringt dich zur Station und öffnet die Werft. Die Simulation ruht. Probiere **4**, dann zweimal **Enter** für ein Flux-Schild zu 105 CR. **E** montiert es am passenden Platz. **7** zeigt die Montage. Mit **A/D** drehst du die Vorschau. Die Werft wählt zuerst einen freien passenden Platz. Links und rechts wechseln zwischen passenden Plätzen. Bei einem belegten Platz bestätigst du den Austausch mit einem zweiten Druck auf **E**. **Esc** bricht ab. **X** baut das Modul aus.
 5. Unter **1** wählst du mit Auf/Ab ein Schiff. Zweimal Enter kauft es. E wechselt zu einem eigenen Schiff. Die Ausrüstung bleibt an ihrem jeweiligen Schiff. LYNX hat keinen externen Schildplatz. Auf Seite **3** kaufst du Werfer oder einzelne Raketen, auf **5** Booster und auf **6** Reparaturen. **Esc** bricht die Bestätigung ab oder verlässt die Werft.
 6. F5 sichert im Flug in saves/genesis_save_v19.subqgsave. F9 lädt. Beim ersten Laden ohne V19-Datei sucht das Spiel auch in saves und daneben unter ../release_v18/saves nach genesis_save_v18.subqgsave. Zum Umzug genügt eine Kopie dieser Datei in saves. Vor dem Import wird eine eigene .bak-Kopie erstellt. Speichere den geprüften Import mit F5. Beim ersten manuellen Überschreiben je Sitzung wird eine bestehende Datei gesichert. Falls das Laden scheitert, sichere die fehlerhafte Datei separat und kopiere eine bekannte intakte Sicherung unter den passenden Originalnamen zurück. Geschosse und Zielbindung werden verworfen. Ein laufender Überfall bleibt erhalten.
 
@@ -101,11 +103,11 @@ SDL3 verwendet das erste erkannte Gamepad. Schließe es vor oder während des Sp
 | Hauptmenü | Steuerkreuz zur Auswahl, A bestätigen, X laden, B zum laufenden Spiel |
 | Flug | Linker Stick vorwärts, rückwärts und seitwärts. Rechter Stick für Nick- und Gierbewegung. LB/RB rollen. Linken Stick drücken zum Sinken, rechten zum Steigen. LT für Boost, RT für Laserfeuer |
 | Kampf | X erfasst, Y wechselt den Gegner, B gibt ihn frei, A startet bei grüner Verriegelung eine Rakete |
-| Steuerkreuz im Flug | Oben zur Patrouille, unten zu den Aufträgen, links zur Werft, rechts zur Karte |
+| Steuerkreuz im Flug | Unten zu den Aufträgen, links zur Werft, rechts zur Karte |
 | Start | Allein beim Loslassen Pause ein oder aus. Back und Start zusammen schalten die Hilfe in beiden Reihenfolgen um |
 | Back halten | A scannt, X wechselt den Werfer, Y schaltet die Zielautomatik, B öffnet das Hauptmenü. Kreuz oben speichert, unten öffnet den Fotomodus, links die Forschung, rechts springt zum Reiseziel |
 | Aufträge | Kreuz zur Auswahl, A bestätigen, B zurück, X zur Werft, Y repariert direkt für 50 CR |
-| Werft | Start wechselt zur nächsten Seite. Kreuz oben/unten wählt die Zeile, links/rechts den Platz. A fragt den Kauf an und bestätigt ihn beim zweiten Druck. X montiert oder aktiviert, Y baut aus. LB/RB drehen die Vorschau. B bricht ab oder verlässt die Werft |
+| Werft | Start wechselt zur nächsten Seite. Kreuz oben/unten wählt die Zeile, links/rechts den Platz. A fragt den Kauf an und bestätigt ihn beim zweiten Druck. X montiert oder aktiviert, erneut X bestätigt einen Austausch, Y baut aus. LB/RB drehen die Vorschau. B bricht ab oder verlässt die Werft |
 | Karte | LB/RB blättern, A fokussiert, X setzt das Ziel, Y springt. Kreuz oben/unten zoomt, links/rechts dreht. Back kehrt zur Übersicht zurück, linker Stickdruck zentriert, B schließt |
 | Foto | A speichert, B kehrt zurück |
 
@@ -120,7 +122,7 @@ SDL3 verwendet das erste erkannte Gamepad. Schließe es vor oder während des Sp
 | Rollen und Höhe | L/R und Stickdruck links/rechts |
 | Pause und Hilfe | Plus allein beim Loslassen für Pause. Aufnahme oder Minus einzeln für Hilfe |
 | Scan, Werfer, Automatik, Menü | Minus halten und B, Y, X oder A drücken |
-| Werft | Plus blättert. B bestätigt. Y montiert oder aktiviert. X baut aus. A geht zurück. L/R drehen das Modell |
+| Werft | Plus blättert. B bestätigt. Y montiert oder aktiviert. Erneut Y bestätigt den Austausch. X baut aus. A geht zurück. L/R drehen das Modell |
 | Karte | B fokussiert, Y setzt das Ziel, X springt, A schließt |
 
 ## Flug und Forschung
@@ -164,3 +166,12 @@ W und S geben Schub, A und D bewegen dich seitwärts, Leertaste und Strg nach ob
 Links ziehen oder Pfeile drehen die Karte. Rechts ziehen oder WASD verschieben sie. Mausrad oder Plus und Minus zoomen. Tab wechselt das betrachtete Objekt, Umschalt+Tab geht zurück. Doppelklick oder Enter fokussiert. Backspace führt ins Universum, Pos1 zentriert das Schiff. M oder Esc schließt die Karte. Im Flug schaltet T die Ziele direkt durch.
 
 V oder Tab öffnet den Forschungsmodus. P pausiert die Simulation. Plus und Minus verändern die Zeitrate. G schaltet Gravitation um, F3 wechselt das Feldmodell, J injiziert einen Puls. I aktiviert die Forschungshülle. F1 wählt die Qualität, F2 die Bildsynchronisation, F4 die Schriftgröße und F10 die Hilfe.
+
+
+## ORION mit vier verschiedenen Waffen
+
+Die ORION startet mit einem Pulslaser auf L1 und einem Photonenrohr auf R1. Unter **2** den schweren Laser auswählen, kaufen und auf L2 einbauen. Unter **3** die Sucher-Rampe kaufen und auf R2 einbauen. Teile aus dem Lager kannst du direkt einbauen. Bei zwei schweren Lasern wähle den Pulslaser und dann L1 oder L2. Bestätige den Austausch zweimal mit der Einbautaste. Unter **7** siehst du die gesamte Ausrüstung.
+
+Beide Laser feuern zusammen mit **K**. Mit **2** im Flug wechselst du zwischen Photon und Sucher, mit **1** startest du nach der Zielbindung die gewählte Rakete. Am Pad wechselt Minus + Y (Nintendo) oder Back + X (Xbox) den Werfertyp. Munition allein ersetzt keinen Werfer.
+
+![ORION mit beiden Lasern und beiden Werfern](screenshots/orion-montage.jpg)

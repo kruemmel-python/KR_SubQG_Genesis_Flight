@@ -42,7 +42,7 @@ foreach($file in 'START_GENESIS_FLIGHT.cmd','LICENSE','SDL3-LICENSE.txt','README
 Copy-Item -LiteralPath "$root/docs" -Destination $out -Recurse -Force
 Get-ChildItem "$root/scripts/START_*.cmd" | Copy-Item -Destination $out -Force
 if($Test -or $GraphicsTest){
-    $checks=@('--version','--selftest','--merc-test','--planetera-test','--sound-test','--music-test','--pad-test')
+    $checks=@('--version','--selftest','--testpilot','--flight-test','--merc-test','--planetera-test','--sound-test','--music-test','--pad-test')
     if($GraphicsTest){
         $checks+=@('--smoke','--map-test','--path-test','--noise-test','--fleet-review','--route-test','--route-resume')
     }

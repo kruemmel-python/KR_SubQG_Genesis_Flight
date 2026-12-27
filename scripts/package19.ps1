@@ -53,7 +53,7 @@ foreach($folder in $bin,$dev){
     Write-Output "PASS $file $($manifest.Count) files"
 }
 $launcher="$Destination/verify/Windows_x64/START_GENESIS_FLIGHT.cmd"
-foreach($check in '--version','--selftest','--merc-test','--planetera-test','--sound-test','--music-test','--smoke'){
+foreach($check in '--version','--selftest','--testpilot','--flight-test','--merc-test','--planetera-test','--sound-test','--music-test','--smoke'){
     & $launcher $check *> "$Destination/$check.txt"
     if($LASTEXITCODE){throw "Failed $check"}
     Write-Output "PASS launcher $check"

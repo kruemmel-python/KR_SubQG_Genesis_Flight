@@ -21,6 +21,7 @@
     v7::EnemyShip* target17(){return enemy17(targetId17);}
     void release17(){targetId17.clear();lock17=0;loss17.clear();lossTime17=0;}
     void clear_combat17(){
+        leave19();
         battle17=0;release17();missiles17.clear();projectiles.clear();explosions.clear();
         shieldHit17=missileCd17=0;rackCursor17=0;lockedSlot17.clear();
     }
@@ -35,6 +36,7 @@
     }
     double cover17(Vec3 a,Vec3 b,double radius=0){
         double t=entry17(a,b,stationPos,7.+radius);
+        for(const auto& r:relays19)t=std::min(t,entry17(a,b,r.pos,r.radius+radius));
         for(const auto& port:localPorts18)t=std::min(t,entry17(a,b,port.pos,port.radius+radius));
         for(auto& obj:bodies)t=std::min(t,entry17(a,b,obj.worldPos,obj.radius+radius));
         for(auto& rock:sysAsteroids)t=std::min(t,entry17(a,b,rock.pos,rock.radius+radius));
@@ -181,14 +183,14 @@
             e.hull = 0.0; e.destroyed = true; e.state = v7::AIState::DESTROYED;
             hitMarker.isKill = true; ++enemiesKilled;
             spawn_explosion({e.px, e.py, e.pz}, e.type == v7::EnemyType::HEAVY_CORVETTE ? 2.2 : 1.3);
-            ship.credits = std::min(1000000000,ship.credits+(e.type == v7::EnemyType::HEAVY_CORVETTE ? 220 : 120));
+            ship.credits = std::min(1000000000,ship.credits+(free19(e)?30+15*model19(e):(e.type == v7::EnemyType::HEAVY_CORVETTE ? 220 : 120)));
             set_status("GEGNER ZERSTOERT: " + e.name, 3.0);
-            if(!pirate18(e)&&!ship.invulnerable){
+            if(!free19(e)&&!pirate18(e)&&!ship.invulnerable){
                 if(guard19(e))++career.guards;
                 earn19(guard19(e)?25:10,e.name+" besiegt");
             }
             for (auto& m : missions) {
-                if (pirate18(e)||guard19(e)||m.status != v7::MissionStatus::ACTIVE) continue;
+                if (free19(e)||pirate18(e)||guard19(e)||m.status != v7::MissionStatus::ACTIVE) continue;
                 if (m.type == v7::MissionType::COMBAT && (m.targetId == e.id || (m.id == "M-02" && e.galaxyIdx == 0 && e.type == v7::EnemyType::INTERCEPTOR))) {
                     m.progress = std::min(m.goal, m.progress + 1);
                     if (m.progress >= m.goal) complete_mission(m);
@@ -238,6 +240,7 @@
                         ship.hull -= dmg;
                         if (ship.hull <= 0.0) {
                             spawn_explosion(ship.pos, 1.8);
+                            if(freeCount19())flight19.rest=-1;
                             ship.reset_safe(stationPos + Vec3{0, 8, 28});
                             set_status("SCHIFF ZERSTOERT! Rueckkehr zu SQG-OUTPOST-01", 4.0);
                         }

@@ -53,7 +53,7 @@ struct Yard17 {
     };
     Boat boats[4]{};
     int stock[8]{},active=0,preview=0;
-    bool open=false,confirm=false;
+    bool open=false,confirm=false,swapPending=false;
     int tab=0,row=0,slot=0;
     double angle=24;
     std::string note;
@@ -144,31 +144,59 @@ struct Yard17 {
         preview=tab==0?row:active;
         if(tab==6){slot=row;return;}
         int item=listing();
-        if(!fits(slot,item)){
-            slot=0;
-            for(int i=0;i<int(slots(active).size());++i)if(fits(i,item)){slot=i;break;}
+        // Each module row suggests an empty compatible socket first. Never move
+        // the cursor between the player's explicit slot choice and installation.
+        if(item<0){if(tab!=2)slot=0;return;}
+        int firstFit=-1,same=-1;
+        for(int i=0;i<int(slots(active).size());++i){
+            if(!fits(i,item))continue;
+            if(firstFit<0)firstFit=i;
+            int part=boats[active].gear[i];
+            if(part<0){slot=i;return;}
+            if(part==item&&same<0)same=i;
         }
+        slot=same>=0?same:firstFit>=0?firstFit:0;
     }
-    void enter(){open=true;tab=0;row=active;confirm=false;note.clear();focus();}
+    void enter(){open=true;tab=0;row=active;confirm=swapPending=false;note.clear();focus();}
     void key(SDL_Keycode k,Ship& s){
         if(!open)return;
         if(k==SDLK_A||k==SDLK_D){angle=std::fmod(angle+(k==SDLK_A?-12:12)+360.,360.);return;}
-        bool pending=confirm;confirm=false;note.clear();
-        if(k==SDLK_ESCAPE){if(!pending)open=false;return;}
+        bool pending=confirm,swapping=swapPending;confirm=swapPending=false;note.clear();
+        if(k==SDLK_ESCAPE){if(!pending&&!swapping)open=false;return;}
         if(k==SDLK_TAB||(k>=SDLK_1&&k<=SDLK_7)){
             tab=k==SDLK_TAB?(tab+1)%7:int(k-SDLK_1);row=tab==0?active:0;focus();return;
         }
         if(k==SDLK_UP||k==SDLK_DOWN){row=(row+rows()+(k==SDLK_UP?-1:1))%rows();focus();return;}
         if(k==SDLK_LEFT||k==SDLK_RIGHT){
-            int n=int(slots(active).size());slot=(slot+n+(k==SDLK_LEFT?-1:1))%n;
+            int n=int(slots(active).size()),item=listing();
+            if(item<0&&tab!=6)return;
+            for(int step=1;step<=n;++step){
+                int next=(slot+n+(k==SDLK_LEFT?-step:step))%n;
+                if(tab==6||fits(next,item)){slot=next;break;}
+            }
             if(tab==6)row=slot;
             return;
         }
         int item=listing();
-        if(k==SDLK_X&&tab>0){unmount(slot,s);return;}
+        if(k==SDLK_X&&tab>0){
+            if(tab==6||fits(slot,item))unmount(slot,s);
+            else note="Zum Ausbau einen Modulplatz wählen";
+            return;
+        }
         if(k==SDLK_E){
             if(tab==0)select(row,s);
-            else if(item>=0)mount(slot,item,s);
+            else if(item>=0){
+                int old=boats[active].gear[slot];
+                if(fits(slot,item)&&old>=0&&old!=item&&stock[item]>0&&!swapping){
+                    swapPending=true;
+                    note=std::string(slots(active)[slot].id)+"   /   "+items[old].name+" geht ins Lager";
+                }else if(mount(slot,item,s)){
+                    note=std::string("Montiert   /   ")+slots(active)[slot].id+"   "+items[item].name;
+                    // Continue on the next empty socket for a second copy.
+                    for(int i=0;i<int(slots(active).size());++i)
+                        if(fits(i,item)&&boats[active].gear[i]<0){slot=i;break;}
+                }
+            }
             else note="Einbau über die Modulseite";
             return;
         }

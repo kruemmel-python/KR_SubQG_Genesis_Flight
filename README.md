@@ -1,5 +1,7 @@
 # SUBQG — Genesis Flight V19 · Söldner
 
+[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](docs/FREIFLUG.md)
+
 [Karriereprüfung, Aufstiegszeiten und Messdaten](docs/KARRIERE.md)
 
 Starte als Abenteurer und verdiene dir den Platinrang im Raumkampf. Mit **4** wählst du ein Kopfgeld. **Enter** springt direkt zum Gegner. Erfasse ihn mit **L**, schieße mit **K** und starte mit **1** eine Rakete. Mit **S** im Söldnermenü investierst du Credits in die Waffen des aktuellen Schiffs. Der Handel bleibt freiwillig.

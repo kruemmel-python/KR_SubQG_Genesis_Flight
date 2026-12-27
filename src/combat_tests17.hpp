@@ -12,7 +12,7 @@
         duel.clear_combat17();duel.autoTarget17=false;
         duel.enemies={opponent("A",0,-60)};
         duel.ship.fireCooldown=0;duel.ship.energy=100;
-        duel.yard=Yard17{};duel.ship.vel={};duel.ship.orient={};
+        duel.yard=Yard17{};duel.ship=Ship{};duel.ship.pos={};duel.ship.vel={};duel.ship.orient={};
         duel.stationPos={500,500,500};
     };
     check("V17_NoTarget",!duel.acquire17()&&!duel.launch17()&&duel.yard.boats[0].ammo[0]==4,"empty sector");
@@ -97,6 +97,38 @@
     bool selected=secondRack>=0&&duel.rackSlot17()==secondRack&&duel.lock17==0&&!duel.launch17();
     titan.ammo[1]=1;duel.updateTarget17(.9);
     check("V17_RackSelect",selected&&duel.launch17()&&titan.ammo[1]==0&&titan.ammo[0]==4,"empty rack swap lock type");
+    // Use real hangar key events instead of directly populating the mounts.
+    reset();auto& shop=duel.yard;duel.ship.credits=50000;
+    shop.commission(3);shop.select(3,duel.ship);shop.enter();
+    auto press=[&](SDL_Keycode key){shop.key(key,duel.ship);};
+    for(auto page:{SDLK_2,SDLK_3}){
+        press(page);press(SDLK_DOWN);press(SDLK_RETURN);press(SDLK_RETURN);press(SDLK_E);
+    }
+    auto& outfit=shop.boats[3];auto& g=outfit.gear;
+    bool mixed=g[0]==0&&g[1]==1&&g[2]==2&&g[3]==3&&!shop.stock[1]&&!shop.stock[3];
+    press(SDLK_RIGHT);bool wraps=shop.slot==2;press(SDLK_LEFT);wraps=wraps&&shop.slot==3;
+    check("V19_OrionMixed",mixed&&wraps,"L1 pulse L2 heavy R1 photon R2 seeker");
+    press(SDLK_2);press(SDLK_DOWN);press(SDLK_RETURN);press(SDLK_RETURN);press(SDLK_LEFT);press(SDLK_E);
+    bool safe=shop.swapPending&&g[0]==0&&shop.stock[1]==1;
+    press(SDLK_ESCAPE);safe=safe&&shop.open&&!shop.swapPending&&g[0]==0;
+    press(SDLK_E);press(SDLK_E);
+    bool twin=g[0]==1&&g[1]==1&&shop.stock[0]==1;
+    press(SDLK_UP);press(SDLK_RIGHT);press(SDLK_E);press(SDLK_E);
+    check("V19_OrionSwap",safe&&twin&&g[0]==1&&g[1]==0&&!shop.stock[0]&&shop.stock[1]==1,"cancel and exchange L2");
+    shop.refill(1,duel.ship);press(SDLK_ESCAPE);
+    std::ostringstream saved;shop.write(saved,duel.ship);
+    std::istringstream input(saved.str());bool loaded=shop.read(input,duel.ship);
+    duel.preferredRack17=0;duel.rackCursor17=0;
+    check("V19_OrionLoad",loaded&&shop.active==3&&g[0]==1&&g[1]==0&&g[2]==2&&g[3]==3,"all four mounts survive loading");
+    bool both=loaded&&duel.fire_player_weapon()&&duel.projectiles.size()==2&&
+        duel.projectiles[0].damage==52&&duel.projectiles[1].damage==22;
+    check("V19_DualLaser",both,"heavy and pulse in one volley");
+    duel.acquire17();duel.updateTarget17(.9);
+    bool photon=duel.rackKind17()==0&&duel.launch17();
+    check("V19_Photon",photon&&duel.missiles17.back().kind==0,"photon launch");
+    duel.cycleRack17();duel.missileCd17=0;duel.updateTarget17(.9);
+    check("V19_MixedFire",both&&photon&&duel.rackKind17()==1&&duel.launch17()&&
+          shop.boats[3].ammo[0]==3&&shop.boats[3].ammo[1]==0,"reload, both lasers and both launchers");
     // All four classes against real AI in a controlled empty arena.
     for(int h=0;h<4;h++){
         UniverseV4 arena;

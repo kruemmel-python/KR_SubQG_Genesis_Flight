@@ -1,6 +1,7 @@
 // Station and sortie commands share a clearance check for the largest hull.
     bool clearPoint17(Vec3 p,double radius){
         if(!v3_finite(p)||v3_len(p-stationPos)<radius+15)return false;
+        for(auto& r:relays19)if(v3_len(r.pos-p)<r.radius+radius+6)return false;
         for(auto& b:bodies){
             double d=v3_len(b.worldPos-p);
             if(d<b.radius+radius+7||(b.isStar&&950*b.starLuminosity>.6*d*d))return false;

@@ -4,7 +4,7 @@ Alle Entfernungen, Zeitkonstanten, Preise und Schadenswerte sind Spielwerte. Ein
 
 ## Erstes Gefecht
 
-1. Im Flug mit **3** eine Patrouille anfliegen. **L** wählt einen erreichbaren Gegner. **Z** schaltet die Kontakte in der Reihenfolge ihrer festen Kennungen durch. **U** löst das Ziel.
+1. In der Nähe von HELIOS-SQG die Raider suchen oder im Flug mit **4** ein Kopfgeld wählen. **L** wählt einen erreichbaren Gegner. **Z** schaltet die Kontakte in der Reihenfolge ihrer festen Kennungen durch. **U** löst das Ziel.
 2. Das obere linke Kampffeld zeigt Namen, Hülle, Schild, Entfernung, Laserbereitschaft und Munition. Die Markierung am Rand hilft, den Gegner mit der eigenen Steuerung ins Bild zu bringen. Das Reiseziel bleibt davon unabhängig.
 3. **K** halten oder mit der linken Maustaste eine einzelne Salve abgeben. Bei einem schräg versetzten oder sehr schnellen Gegner selbst nachsteuern. Die Laser berücksichtigen im Feuerwinkel die relative Bewegung über höchstens 0,55 Spielsekunden. Bei zu großem Vorhalt fliegen sie geradeaus.
 4. Eine grüne Markierung und „Rakete bereit“ abwarten. **1** startet eine Rakete. **2** wechselt zwischen den montierten Werfertypen und beginnt die Verriegelung erneut. Munition gibt es in der Werft.

@@ -33,7 +33,7 @@
         int i=body18("PL-01-1");
         if(i<0||!interdict18(i,opponent19()>=3?2:0))return false;
         raidFrom18="WARRANT";paused=false;
-        set_status(std::string(career.wave?"Vorhut   /   ":"Kopfgeld   /   ")+calls19[opponent19()]+"   /   L erfassen   K feuern   1 Rakete",4);
+        set_status(std::string(career.wave?"Vorhut   /   ":"Kopfgeld   /   ")+enemies.back().name+"   /   "+styles19[tactic19()]+"   /   L K 1",4);
         return true;
     }
     static int gate19(int g){return std::clamp(g-2,0,4);}
@@ -128,13 +128,44 @@
     }
     // Local muzzle coordinates are exported from the same Blender assemblies as the OBJ.
     #include "muzzles19.hpp"
+    // Tactics are determined by saved contract/route data. Wingmen use a different doctrine.
+    int tactic19()const{
+        if(career.hunt<0)return int(journeys18%6);
+        unsigned n=unsigned(career.contracts);
+        return int((n+2*(n/6)+3*career.hunt+2*career.wave)%6);
+    }
+    static constexpr const char* styles19[]={"Kreisflug","Nahsturm","Scharfschütze","Scherenflug","Vertikalangriff","Stoß und Rückzug"};
+    Vec3 tactics19(v7::EnemyShip& e,Vec3 to,double dist,Vec3 normal,double dt){
+        int mode=free19(e)?model19(e)+1:tactic19();
+        Vec3 f=v3_norm(to),side=v3_norm(v3_cross(f,std::abs(f.y)<.98?Vec3{0,1,0}:Vec3{1,0,0}));
+        e.patrolPhase+=dt;
+        if(dist<22)return f*(-1.);
+        switch(mode){
+        case 1:return v3_norm(f*(dist>40?1.:-.6)+side*.32);
+        case 2:return v3_norm(f*std::clamp((dist-129.)/30.,-1.,1.)-side*.45);
+        case 3:return v3_norm(side*std::cos(e.patrolPhase*1.65)+f*(dist>67?.34:-.34));
+        case 4:return v3_norm(v3_cross(side,f)+f*(dist>86?.55:-.44));
+        case 5:return v3_norm(side*.42+f*(dist>134||std::sin(e.patrolPhase*1.2)>0?1.:-.86));
+        default:return normal;
+        }
+    }
     void pirateVolley19(const v7::EnemyShip& e,int owner,Vec3 ep,Vec3 aim){
         const int k=pirateTier19(e);
         const Vec3 right=v3_norm(v3_cross(aim,std::abs(aim.y)<.999?Vec3{0,1,0}:Vec3{0,0,1}));
         const Vec3 up=v3_cross(right,aim);
-        const double scale=e.hitRadius/(k>=3?5.4:3.8);
+        int model=model19(e);
+        const double scale=e.hitRadius/(model>=0?flightRadii19[model]:(k>=3?5.4:3.8));
         auto shoot=[&](int i,double speed,double damage,double prediction,double drift,double radius){
-            const auto m=ports19[k][i];
+            const auto m=model>=0?flightGuns19[model][i]:ports19[k][i];
+            if(pirate18(e)){
+                switch(tactic19()){
+                case 1:speed*=.88;radius*=1.24;break;
+                case 2:speed*=1.26;prediction=.91;radius*=.8;break;
+                case 3:drift+=i%2?-1.4:1.4;break;
+                case 4:prediction=.6;break;
+                case 5:speed*=1.12;break;
+                }
+            }
             Vec3 start=ep+(right*m.x+up*m.y-aim*m.z)*scale;
             Vec3 d=ship.pos-start;
             Vec3 v=v3_norm(d+ship.vel*(prediction*std::min(1.5,v3_len(d)/speed))+right*drift)*speed;
@@ -144,7 +175,14 @@
             if(projectiles.size()>=MAX_PROJECTILES)projectiles.erase(projectiles.begin());
             projectiles.push_back(p);
         };
-        switch(k){
+        if(model>=0){
+            switch(model){
+            case 0:for(int i=0;i<2;++i)shoot(i,156,.55,.3,i?1:-1,.85);break;
+            case 1:for(int i=0;i<3;++i)shoot(i,i?164:212,i?.28:.65,i?.4:.9,0,.8);break;
+            case 2:for(int i=0;i<4;++i)shoot(i,134,.36,.65,(i-1.5)*1.6,1.35);break;
+            case 3:for(int i=0;i<6;++i)shoot(i,154+i*7,.24,(i%3)*.48,(i/3?1:-1)*(i%3),.82);break;
+            }
+        }else switch(k){
         case 0:shoot(0,115,1,0,0,1);break;
         case 1:
             shoot(0,148,.65,.25,0,.9);

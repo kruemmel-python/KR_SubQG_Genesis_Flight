@@ -1,5 +1,8 @@
 # Genesis Flight V19 · Karriereprüfung
 
+[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](FREIFLUG.md) · Die folgenden Zeit- und Siegstatistiken stammen aus der Messreihe vor Einführung der wechselnden Taktiken. Die Rufschwellen bleiben gleich.
+
+
 52 automatisierte Karrieren, 7088 Auftragsversuche, 6960 abgeschlossene Kopfgelder und 10832 Abschüsse. Der Test wertet jeden Versuch aus, einschließlich Flucht, Zerstörung und Zeitlimit.
 
 ## Weg zum Platinrang

@@ -1,0 +1,56 @@
+{
+  "schema": "game_dev.result.v1",
+  "operation": "asset.inspect",
+  "ok": true,
+  "data": {
+    "filePath": "docs/frontier19/pirate_hydra.glb",
+    "fileBytes": 331400,
+    "generator": "glTF-Transform v4.5.1",
+    "meshCount": 148,
+    "primitiveCount": 148,
+    "vertexCount": 10184,
+    "triangleCount": 6048,
+    "undrawnMeshCount": 0,
+    "undrawnPrimitiveCount": 0,
+    "undrawnTriangleCount": 0,
+    "sceneGraphFallback": false,
+    "materialCount": 8,
+    "textureCount": 0,
+    "textureResolutions": [],
+    "boundingBox": {
+      "min": [
+        -4.7411017417907715,
+        -0.7363215088844299,
+        -3.1591718196868896
+      ],
+      "max": [
+        4.7411017417907715,
+        1.5481058359146118,
+        3.3086464405059814
+      ],
+      "sizeMeters": [
+        9.482203483581543,
+        2.2844273447990417,
+        6.467818260192871
+      ]
+    },
+    "boundingBoxEmpty": false,
+    "hasUVs": false,
+    "hasNormals": true,
+    "hasTangents": false,
+    "pbr": {
+      "hasBaseColorTexture": false,
+      "hasMetallicRoughnessTexture": false,
+      "hasNormalTexture": false,
+      "hasOcclusionTexture": false,
+      "hasEmissiveTexture": false
+    },
+    "animationCount": 0,
+    "hasSkin": false,
+    "warnings": [
+      "glTF reader: Missing optional extension, \"KHR_materials_emissive_strength\".",
+      "148 of 148 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
+      "no base colour texture on any material: the asset is untextured and will read as flat colour"
+    ]
+  }
+}

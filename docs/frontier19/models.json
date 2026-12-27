@@ -1,0 +1,283 @@
+{
+  "pirate_mantis": {
+    "radius": 3.4,
+    "mesh_radius": 3.4,
+    "objects": 72,
+    "attachments": {
+      "Exhaust": [
+        0.0,
+        0.0,
+        2.7107
+      ],
+      "Exhaust.001": [
+        -1.8254,
+        0.3559,
+        1.2595
+      ],
+      "Muzzle": [
+        -1.8254,
+        0.2008,
+        -2.7928
+      ],
+      "Exhaust.002": [
+        1.8254,
+        0.3559,
+        1.2595
+      ],
+      "Muzzle.001": [
+        1.8254,
+        0.2008,
+        -2.7928
+      ]
+    },
+    "triangles": 2640,
+    "materials": [
+      "Carbon",
+      "Ceramic",
+      "Copper",
+      "Graphite",
+      "Ice",
+      "Leaf",
+      "Lime",
+      "Solar"
+    ]
+  },
+  "pirate_reaver": {
+    "radius": 4,
+    "mesh_radius": 4.0,
+    "objects": 73,
+    "attachments": {
+      "Exhaust": [
+        0.0,
+        0.0,
+        2.8384
+      ],
+      "Muzzle": [
+        0.0,
+        -0.3345,
+        -2.8289
+      ],
+      "Exhaust.001": [
+        -2.7142,
+        -1.4622,
+        2.1503
+      ],
+      "Exhaust.002": [
+        -2.7142,
+        1.4622,
+        2.1503
+      ],
+      "Muzzle.001": [
+        -1.3189,
+        0.0,
+        -1.7011
+      ],
+      "Exhaust.003": [
+        2.7142,
+        -1.4622,
+        2.1503
+      ],
+      "Exhaust.004": [
+        2.7142,
+        1.4622,
+        2.1503
+      ],
+      "Muzzle.002": [
+        1.3189,
+        0.0,
+        -1.7011
+      ]
+    },
+    "triangles": 2932,
+    "materials": [
+      "Carbon",
+      "Ceramic",
+      "Copper",
+      "Flare",
+      "Graphite",
+      "Ice",
+      "Solar",
+      "Wine"
+    ]
+  },
+  "pirate_hammer": {
+    "radius": 4.7,
+    "mesh_radius": 4.7,
+    "objects": 78,
+    "attachments": {
+      "Exhaust": [
+        0.0,
+        0.0,
+        3.388
+      ],
+      "Muzzle": [
+        -3.3255,
+        0.0,
+        -3.1028
+      ],
+      "Muzzle.001": [
+        -2.7889,
+        0.0,
+        -3.1028
+      ],
+      "Exhaust.001": [
+        -3.0572,
+        0.0,
+        2.2244
+      ],
+      "Muzzle.002": [
+        2.7889,
+        0.0,
+        -3.1028
+      ],
+      "Muzzle.003": [
+        3.3255,
+        0.0,
+        -3.1028
+      ],
+      "Exhaust.002": [
+        3.0572,
+        0.0,
+        2.2244
+      ]
+    },
+    "triangles": 3080,
+    "materials": [
+      "Amber",
+      "Carbon",
+      "Ceramic",
+      "Citrine",
+      "Copper",
+      "Graphite",
+      "Ice",
+      "Ochre",
+      "Solar"
+    ]
+  },
+  "pirate_hydra": {
+    "radius": 5.6,
+    "mesh_radius": 5.6,
+    "objects": 148,
+    "attachments": {
+      "Exhaust": [
+        0.0,
+        0.0,
+        3.3155
+      ],
+      "Muzzle": [
+        -1.4959,
+        -0.2233,
+        -3.1703
+      ],
+      "Exhaust.001": [
+        -1.4959,
+        0.0,
+        3.1257
+      ],
+      "Muzzle.001": [
+        -2.802,
+        0.0893,
+        -2.3554
+      ],
+      "Exhaust.002": [
+        -2.802,
+        0.3126,
+        3.1257
+      ],
+      "Muzzle.002": [
+        -4.108,
+        0.4019,
+        -1.5405
+      ],
+      "Exhaust.003": [
+        -4.108,
+        0.6251,
+        3.1257
+      ],
+      "Muzzle.003": [
+        1.4959,
+        -0.2233,
+        -3.1703
+      ],
+      "Exhaust.004": [
+        1.4959,
+        0.0,
+        3.1257
+      ],
+      "Muzzle.004": [
+        2.802,
+        0.0893,
+        -2.3554
+      ],
+      "Exhaust.005": [
+        2.802,
+        0.3126,
+        3.1257
+      ],
+      "Muzzle.005": [
+        4.108,
+        0.4019,
+        -1.5405
+      ],
+      "Exhaust.006": [
+        4.108,
+        0.6251,
+        3.1257
+      ]
+    },
+    "triangles": 6048,
+    "materials": [
+      "Aubergine",
+      "Carbon",
+      "Ceramic",
+      "Copper",
+      "Cyan",
+      "Graphite",
+      "Ice",
+      "Solar"
+    ]
+  },
+  "haven_ring": {
+    "radius": 14,
+    "mesh_radius": 14.0,
+    "objects": 87,
+    "attachments": {},
+    "triangles": 2724,
+    "materials": [
+      "Ceramic",
+      "Cyan",
+      "Graphite",
+      "Solar",
+      "Teal"
+    ]
+  },
+  "haven_market": {
+    "radius": 12,
+    "mesh_radius": 12.0,
+    "objects": 43,
+    "attachments": {},
+    "triangles": 1876,
+    "materials": [
+      "Amber",
+      "Ceramic",
+      "Graphite",
+      "Ochre"
+    ]
+  },
+  "haven_forge": {
+    "radius": 16,
+    "mesh_radius": 16.0,
+    "objects": 82,
+    "attachments": {},
+    "triangles": 2584,
+    "materials": [
+      "Amber",
+      "Ceramic",
+      "Cyan",
+      "Flare",
+      "Graphite",
+      "Ochre",
+      "Wine"
+    ]
+  }
+}

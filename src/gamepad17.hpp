@@ -4,7 +4,8 @@ struct Gamepad17 {
     SDL_JoystickID testId=0;
     bool enabled=false,armed=false,modifier=false;
     bool startHeld=false,helpUsed=false,backUsed=false;
-    void resetButtons(){armed=modifier=startHeld=helpUsed=backUsed=false;}
+    bool leftHeld=false,rightHeld=false;
+    void resetButtons(){leftHeld=rightHeld=armed=modifier=startHeld=helpUsed=backUsed=false;}
     enum Page { Flight, Menu, Orders, Chart, Hangar, Photo, Radio, Trade };
     bool nintendo() const {
         return dev&&SDL_GetGamepadButtonLabel(dev,SDL_GAMEPAD_BUTTON_SOUTH)==SDL_GAMEPAD_BUTTON_LABEL_B;
@@ -73,6 +74,9 @@ struct Gamepad17 {
         }
         if(!testId&&!SDL_GetKeyboardFocus()){resetButtons();return;}
         const bool down=e.gbutton.down;
+        if(b==SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)leftHeld=down;
+        if(b==SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)rightHeld=down;
+        bool testChord=page==Flight&&!modifier&&!startHeld&&b==SDL_GAMEPAD_BUTTON_DPAD_UP&&leftHeld&&rightHeld;
         SDL_Keycode k=0;
         if(b==SDL_GAMEPAD_BUTTON_BACK||b==SDL_GAMEPAD_BUTTON_START){
             // In flight, commit pause on release so Start can be pressed first.
@@ -101,6 +105,7 @@ struct Gamepad17 {
         if(page==Menu&&session&&b==SDL_GAMEPAD_BUTTON_EAST){k=SDLK_F13;}
         if(!k)return;
         e={};e.type=SDL_EVENT_KEY_DOWN;e.key.key=k;e.key.down=true;
+        if(testChord)e.key.mod=SDL_Keymod(SDL_KMOD_LCTRL|SDL_KMOD_LSHIFT);
         if(page==Chart&&b==SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)e.key.mod=SDL_KMOD_SHIFT;
     }
     double axis(SDL_GamepadAxis a){
@@ -140,6 +145,8 @@ struct Gamepad17 {
             if(ev.type!=SDL_EVENT_GAMEPAD_BUTTON_DOWN||ev.gbutton.button!=2)continue;
             event(ev,Flight);hit|=ev.type==SDL_EVENT_KEY_DOWN&&ev.key.key==SDLK_L;
         }
+        SDL_SetJoystickVirtualButton(j,2,false);SDL_UpdateJoysticks();
+        SDL_Keymod lastMod=SDL_KMOD_NONE;
         auto press=[&](int button,bool down,SDL_Keycode expected,Page page=Flight){
             // SDL defers the Guide release for short presses.
             if(button==SDL_GAMEPAD_BUTTON_GUIDE&&!down)SDL_Delay(300);
@@ -150,10 +157,22 @@ struct Gamepad17 {
                 if((ev.type!=SDL_EVENT_GAMEPAD_BUTTON_DOWN&&ev.type!=SDL_EVENT_GAMEPAD_BUTTON_UP)
                    ||ev.gbutton.which!=testId||ev.gbutton.button!=button)continue;
                 ++edges;event(ev,page);
-                if(ev.type==SDL_EVENT_KEY_DOWN)result=ev.key.key;
+                if(ev.type==SDL_EVENT_KEY_DOWN){result=ev.key.key;lastMod=ev.key.mod;}
             }
             return edges==1&&result==expected;
         };
+        for(int first:{9,10}){
+            int second=19-first;
+            if(!press(first,true,0)||!press(11,true,SDLK_3)||lastMod||!press(11,false,0)||
+               !press(second,true,0)||!press(11,true,SDLK_3)||!(lastMod&SDL_KMOD_CTRL)||!(lastMod&SDL_KMOD_SHIFT)||
+               !press(11,false,0)||!press(second,false,0)||!press(first,false,0)||
+               !press(11,true,SDLK_3)||lastMod||!press(11,false,0))return false;
+        }
+        std::cout<<"PAD_TESTPILOT PASS both shoulder orders, single shoulder and plain Up\n";
+        for(auto pair:{std::pair{12,SDLK_DOWN},std::pair{13,SDLK_LEFT},std::pair{14,SDLK_RIGHT},std::pair{2,SDLK_E}}){
+            if(!press(pair.first,true,pair.second,Hangar)||!press(pair.first,false,0,Hangar))return false;
+        }
+        std::cout<<"PAD_HANGAR PASS row, both slot directions, install\n";
         const int plus=SDL_GAMEPAD_BUTTON_START,minus=SDL_GAMEPAD_BUTTON_BACK;
         for(int first:{plus,minus})for(int release:{plus,minus}){
             if(!press(first,true,0)||!press(first==plus?minus:plus,true,SDLK_F10)||
