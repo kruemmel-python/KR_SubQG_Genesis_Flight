@@ -4,34 +4,34 @@
   "ok": true,
   "data": {
     "filePath": "docs/frontier19/haven_forge.glb",
-    "fileBytes": 150884,
+    "fileBytes": 326740,
     "generator": "glTF-Transform v4.5.1",
-    "meshCount": 82,
-    "primitiveCount": 82,
-    "vertexCount": 4368,
-    "triangleCount": 2584,
+    "meshCount": 166,
+    "primitiveCount": 166,
+    "vertexCount": 9212,
+    "triangleCount": 5252,
     "undrawnMeshCount": 0,
     "undrawnPrimitiveCount": 0,
     "undrawnTriangleCount": 0,
     "sceneGraphFallback": false,
-    "materialCount": 7,
+    "materialCount": 14,
     "textureCount": 0,
     "textureResolutions": [],
     "boundingBox": {
       "min": [
-        -11.170929908752441,
-        -6.065103530883789,
-        -12.068318367004395
+        -11.469635963439941,
+        -4.5969648361206055,
+        -15.364340782165527
       ],
       "max": [
-        11.170929908752441,
-        6.065103530883789,
-        12.068318367004395
+        11.469635963439941,
+        7.910630226135254,
+        12.806206703186035
       ],
       "sizeMeters": [
-        22.341859817504883,
-        12.130207061767578,
-        24.13663673400879
+        22.939271926879883,
+        12.50759506225586,
+        28.170547485351562
       ]
     },
     "boundingBoxEmpty": false,
@@ -49,7 +49,7 @@
     "hasSkin": false,
     "warnings": [
       "glTF reader: Missing optional extension, \"KHR_materials_emissive_strength\".",
-      "82 of 82 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
+      "166 of 166 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
       "no base colour texture on any material: the asset is untextured and will read as flat colour"
     ]
   }

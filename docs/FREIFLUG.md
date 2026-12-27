@@ -2,6 +2,10 @@
 
 ![Oben Mantis, Reaver, Hammer und Hydra. Unten Aegis, Kontor und Schmiede.](frontier19/Freiflug.jpg)
 
+[Vorher und nachher im direkten Vergleich](frontier19/Vergleich.html) · [Übersicht als Bild](frontier19/Vorher-Nachher.jpg)
+
+Die Galerie lässt sich lokal im Browser öffnen. Sie zeigt für jedes Modell vier Blender-Ansichten und drei Aufnahmen aus dem laufenden Spiel. Mit den Pfeiltasten wechselst du zwischen Schiffen und Perspektiven. Die Option `--frontier-review` erstellt die 21 aktuellen Spielansichten in `docs/frontier19` als BMP-Dateien. Der Prüfmodus nutzt die normalen Materialien und den Spielrenderer und positioniert die Modelle für den Vergleich vor einer festen Kamera.
+
 ## Eine Station finden
 
 Fliege mit **W** los. Rechts im HUD stehen Stationsart, Entfernung und Kurskorrektur. **Voraus** bedeutet, dass die Nase des Schiffs zum Ziel zeigt. Bremse im Anflug ab. Für den Service musst du innerhalb von **48 u** bleiben. Der Stationskörper ist fest. Du musst nicht durch den Ring fliegen.

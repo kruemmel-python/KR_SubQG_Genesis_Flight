@@ -2,7 +2,7 @@
   "pirate_mantis": {
     "radius": 3.4,
     "mesh_radius": 3.4,
-    "objects": 72,
+    "objects": 123,
     "attachments": {
       "Exhaust": [
         0.0,
@@ -30,22 +30,27 @@
         -2.7928
       ]
     },
-    "triangles": 2640,
+    "triangles": 5192,
     "materials": [
+      "Abrasion",
+      "Arc",
+      "Canopy_SmokedGlass",
       "Carbon",
-      "Ceramic",
-      "Copper",
+      "Cyan",
       "Graphite",
-      "Ice",
-      "Leaf",
-      "Lime",
-      "Solar"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Verdigris",
+      "Warn_Stripe"
     ]
   },
   "pirate_reaver": {
     "radius": 4,
     "mesh_radius": 4.0,
-    "objects": 73,
+    "objects": 192,
     "attachments": {
       "Exhaust": [
         0.0,
@@ -88,22 +93,27 @@
         -1.7011
       ]
     },
-    "triangles": 2932,
+    "triangles": 7920,
     "materials": [
+      "Abrasion",
+      "Arc",
+      "Canopy_SmokedGlass",
       "Carbon",
-      "Ceramic",
-      "Copper",
-      "Flare",
+      "Cyan",
       "Graphite",
-      "Ice",
-      "Solar",
-      "Wine"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Oxide",
+      "Warn_Stripe"
     ]
   },
   "pirate_hammer": {
     "radius": 4.7,
-    "mesh_radius": 4.7,
-    "objects": 78,
+    "mesh_radius": 4.6628,
+    "objects": 163,
     "attachments": {
       "Exhaust": [
         0.0,
@@ -141,23 +151,28 @@
         2.2244
       ]
     },
-    "triangles": 3080,
+    "triangles": 6696,
     "materials": [
+      "Abrasion",
       "Amber",
+      "Arc",
+      "Canopy_SmokedGlass",
       "Carbon",
-      "Ceramic",
-      "Citrine",
-      "Copper",
+      "Cyan",
       "Graphite",
-      "Ice",
-      "Ochre",
-      "Solar"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Sand",
+      "Warn_Stripe"
     ]
   },
   "pirate_hydra": {
     "radius": 5.6,
-    "mesh_radius": 5.6,
-    "objects": 148,
+    "mesh_radius": 5.5909,
+    "objects": 245,
     "attachments": {
       "Exhaust": [
         0.0,
@@ -225,59 +240,87 @@
         3.1257
       ]
     },
-    "triangles": 6048,
+    "triangles": 10984,
     "materials": [
-      "Aubergine",
+      "Abrasion",
+      "Arc",
+      "Canopy_SmokedGlass",
       "Carbon",
-      "Ceramic",
-      "Copper",
       "Cyan",
       "Graphite",
-      "Ice",
-      "Solar"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Indigo",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Warn_Stripe"
     ]
   },
   "haven_ring": {
     "radius": 14,
     "mesh_radius": 14.0,
-    "objects": 87,
+    "objects": 184,
     "attachments": {},
-    "triangles": 2724,
+    "triangles": 13032,
     "materials": [
-      "Ceramic",
-      "Cyan",
+      "Amber",
+      "Arc",
+      "Canopy_SmokedGlass",
+      "Carbon",
       "Graphite",
-      "Solar",
-      "Teal"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Verdigris",
+      "Warn_Stripe"
     ]
   },
   "haven_market": {
     "radius": 12,
     "mesh_radius": 12.0,
-    "objects": 43,
+    "objects": 146,
     "attachments": {},
-    "triangles": 1876,
+    "triangles": 6140,
     "materials": [
+      "Abrasion",
       "Amber",
-      "Ceramic",
+      "Arc",
+      "Canopy_SmokedGlass",
+      "Carbon",
       "Graphite",
-      "Ochre"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Sand",
+      "Warn_Stripe"
     ]
   },
   "haven_forge": {
     "radius": 16,
     "mesh_radius": 16.0,
-    "objects": 82,
+    "objects": 166,
     "attachments": {},
-    "triangles": 2584,
+    "triangles": 5252,
     "materials": [
+      "Abrasion",
       "Amber",
-      "Ceramic",
-      "Cyan",
-      "Flare",
+      "Arc",
+      "Canopy_SmokedGlass",
+      "Carbon",
       "Graphite",
-      "Ochre",
-      "Wine"
+      "Hull_Slate",
+      "Hull_Titanium",
+      "Machined",
+      "Nav_Port_Red",
+      "Nav_Stbd_Cyan",
+      "Oxide",
+      "Sand",
+      "Warn_Stripe"
     ]
   }
 }

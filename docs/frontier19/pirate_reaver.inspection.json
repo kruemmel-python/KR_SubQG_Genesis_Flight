@@ -4,34 +4,34 @@
   "ok": true,
   "data": {
     "filePath": "docs/frontier19/pirate_reaver.glb",
-    "fileBytes": 163368,
+    "fileBytes": 462800,
     "generator": "glTF-Transform v4.5.1",
-    "meshCount": 73,
-    "primitiveCount": 73,
-    "vertexCount": 4868,
-    "triangleCount": 2932,
+    "meshCount": 192,
+    "primitiveCount": 192,
+    "vertexCount": 13840,
+    "triangleCount": 7920,
     "undrawnMeshCount": 0,
     "undrawnPrimitiveCount": 0,
     "undrawnTriangleCount": 0,
     "sceneGraphFallback": false,
-    "materialCount": 8,
+    "materialCount": 13,
     "textureCount": 0,
     "textureResolutions": [],
     "boundingBox": {
       "min": [
-        -3.0823066234588623,
-        -1.8303465843200684,
-        -2.8192994594573975
+        -3.06842303276062,
+        -1.8799999952316284,
+        -2.8228564262390137
       ],
       "max": [
-        3.0823066234588623,
-        1.8303465843200684,
-        2.8325836658477783
+        3.06842303276062,
+        1.8799999952316284,
+        2.8338534832000732
       ],
       "sizeMeters": [
-        6.164613246917725,
-        3.6606931686401367,
-        5.651883125305176
+        6.13684606552124,
+        3.759999990463257,
+        5.656709909439087
       ]
     },
     "boundingBoxEmpty": false,
@@ -49,7 +49,7 @@
     "hasSkin": false,
     "warnings": [
       "glTF reader: Missing optional extension, \"KHR_materials_emissive_strength\".",
-      "73 of 73 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
+      "192 of 192 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
       "no base colour texture on any material: the asset is untextured and will read as flat colour"
     ]
   }

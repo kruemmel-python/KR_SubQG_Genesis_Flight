@@ -216,7 +216,7 @@ def cargo(name):
                 box((-.83+i*.41,0,1),(.2,1.11,.12),D)
                 box((-.83+i*.41,-.22,1.08),(.12,.52,.06),C)
             for i in [-1,1]:box((0,i*.835,.22),(1.22,.11,.29),P);box((0,i*.90,.23),(.86,.06,.12),I)
-def build(name,r,custom=None):
+def build(name,r,custom=None,native_size=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     if custom:custom()
@@ -224,7 +224,7 @@ def build(name,r,custom=None):
     elif name.startswith('pirate'):pirate(name.endswith('barge'))
     else:cargo(name)
     meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
-    scale=r/max(v.co.length for o in meshes for v in o.data.vertices)
+    scale=1.0 if native_size else r/max(v.co.length for o in meshes for v in o.data.vertices)
     if name.endswith('_lod'):scale=scales[name[:-4]]
     scales[name]=scale
     points={}

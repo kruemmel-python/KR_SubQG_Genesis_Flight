@@ -1,6 +1,6 @@
 # SUBQG — Genesis Flight V19 · Söldner
 
-[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](docs/FREIFLUG.md)
+[Freiflug, Raumstationen, neue Piratenschiffe und Kampftaktiken](docs/FREIFLUG.md) · [Vorher-Nachher-Vergleich der sieben Modelle](docs/frontier19/Vorher-Nachher.jpg)
 
 [Karriereprüfung, Aufstiegszeiten und Messdaten](docs/KARRIERE.md)
 

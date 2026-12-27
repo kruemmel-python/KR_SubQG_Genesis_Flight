@@ -9,23 +9,23 @@
     "errorCount": 0,
     "warningCount": 0,
     "summary": {
-      "triangles": 2584,
-      "materials": 7,
+      "triangles": 5252,
+      "materials": 14,
       "textures": 0,
       "hasUVs": false,
       "hasNormals": true,
       "hasTangents": false,
       "sizeMeters": [
-        22.341859817504883,
-        12.130207061767578,
-        24.13663673400879
+        22.939271926879883,
+        12.50759506225586,
+        28.170547485351562
       ]
     },
     "failures": [],
     "checksRun": 7,
     "inspectorWarnings": [
       "glTF reader: Missing optional extension, \"KHR_materials_emissive_strength\".",
-      "82 of 82 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
+      "166 of 166 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
       "no base colour texture on any material: the asset is untextured and will read as flat colour"
     ],
     "nextStep": "Passes cleanly."

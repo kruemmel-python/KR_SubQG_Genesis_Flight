@@ -2275,7 +2275,7 @@ int main(int argc, char* argv[]) {
     bool legacyDpi=false,photoMode=false,pathTest=false,livePath=false;
     int pathSamples=0;
     bool forceDXR=false,glOnly=false,noiseTest=false,fxTest=false;
-    bool fleetBench=false,fleetReview=false,korsarReview=false;
+    bool fleetBench=false,fleetReview=false,korsarReview=false,frontierReview=false;
     bool skyControl=false,flyby=false,sweep=false,review=false,clip=false,profile=false,tour=false;
     int warningPrevious=0;double clearUntil=0;
     float testScale=0;
@@ -2287,6 +2287,7 @@ int main(int argc, char* argv[]) {
         if(option=="--path-live")livePath=true;
         if(option=="--planetera-bench")marketBench=benchmark=true;
         if(option=="--fleet-bench")fleetBench=benchmark=true;
+        if(option=="--frontier-review")frontierReview=fleetReview=true;
         if(option=="--korsar-review")korsarReview=fleetReview=true;
         if(option=="--fleet-review")fleetReview=true;
         if(option=="--review")review=true;
@@ -3046,7 +3047,23 @@ int main(int argc, char* argv[]) {
         glMatrixMode(GL_PROJECTION); glLoadIdentity(); gl_set_perspective(54.0,(double)winW/std::max(1,winH),0.4,12000.0);
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
 
-        if(korsarReview){
+        if(frontierReview){
+            const int k=std::clamp((totalFrames-1)/3,0,6),side=(totalFrames-1)%3;
+            world.clear_combat17();world.enemies.clear();world.relays19.clear();
+            Vec3 base=world.ship.pos+Vec3{0,80,0};
+            double radius=k<4?world.flightRadii19[k]:k==4?14.:k==5?12.:16.;
+            if(k<4){
+                auto e=world.interceptor19(k,0,base);e.fx=e.fy=0;e.fz=-1;
+                world.enemies.push_back(e);
+            }else world.relays19.push_back({base,k-4,35001+k,radius});
+            overrideCam=true;overTarget=base;
+            double sign=k<4?-1.:1.;
+            Vec3 offset=v3_norm(side==0?Vec3{.68,.54,sign}:side==1?Vec3{-.55,.42,-sign}:Vec3{1,.14,.08});
+            overUp={0,1,0};
+            // Place the model in the clear area between the instrument panels.
+            overTarget=base+v3_norm(v3_cross(overUp,offset))*(radius*.34)+overUp*(radius*.11);
+            overEye=overTarget+offset*radius*3.03;
+        }else if(korsarReview){
             int k=std::clamp((totalFrames-1)/2,0,4);
             world.clear_combat17();world.enemies.clear();
             world.career.rep=560;world.migrate19();world.career.hunt=k;
@@ -4070,14 +4087,14 @@ int main(int argc, char* argv[]) {
             snapshot17=false;save_framebuffer_bmp(f,winW,winH);
         }
         if(fleetReview|| (routeVideo&&routeTest&&totalFrames<=108)||review||clip){
-            auto dest=rootDir/"docs"/(korsarReview?"korsar19":fleetReview?"fleet17":flyby?"flyby16":sweep?"light15":review?"review14":clip?"clip14":"route14");
+            auto dest=rootDir/"docs"/(frontierReview?"frontier19":korsarReview?"korsar19":fleetReview?"fleet17":flyby?"flyby16":sweep?"light15":review?"review14":clip?"clip14":"route14");
             if(!save_framebuffer_bmp(dest/(std::to_string(totalFrames)+".bmp"),winW,winH))return 18;
         }
         if (p_glFlush) p_glFlush();
         SDL_GL_SwapWindow(window);
         if (smokeTest && totalFrames>=12) running=false;
         if(profile&&totalFrames>=180)running=false;
-        if(fleetReview&&totalFrames>=(korsarReview?10:16))running=false;
+        if(fleetReview&&totalFrames>=(frontierReview?21:korsarReview?10:16))running=false;
         if(review&&totalFrames>=12)running=false;
         if(sweep&&totalFrames>=120&&usePath){
             std::cout<<"SWEEP history="<<photo.age<<" DXR="<<photo.bridge.frames<<"\n";
