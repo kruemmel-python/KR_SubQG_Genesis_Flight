@@ -1,2 +1,2 @@
 #pragma once
-#define SQG_VERSION "V17"
+#define SQG_VERSION "V19"

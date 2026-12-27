@@ -154,7 +154,7 @@ struct Engine{
     }
 };
 static std::unique_ptr<Engine> engine;
-extern "C" __declspec(dllexport) int traceFrame17(const P* data,const Instance* objects,int count,const P* constants,P* image){
+extern "C" __declspec(dllexport) int traceFrame16(const P* data,const Instance* objects,int count,const P* constants,P* image){
     try{
         if(!engine)engine=std::make_unique<Engine>();
         engine->render(data,objects,count,constants,image);

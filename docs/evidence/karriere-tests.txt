@@ -1,0 +1,6 @@
+merc-test exit=0 peakMiB=0
+pad-test exit=0 peakMiB=18
+map-test exit=0 peakMiB=270
+route-test exit=0 peakMiB=219
+route-resume exit=0 peakMiB=206
+smoke --path-live exit=0 peakMiB=537

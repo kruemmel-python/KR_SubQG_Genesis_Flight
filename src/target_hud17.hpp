@@ -24,11 +24,11 @@
     row(3,pad17.nintendo()?"[X] Wechsel   [A] Lösen   [B] Start":pad17.dev?"[Y] Wechsel   [B] Lösen   [A] Start":"[Z] Wechsel   [U] Lösen   [1] Start",.68f,.79f,.89f);
     if(enemy){
         Vec3 delta=world.enemyPos17(*enemy)-origin-camEye;
-        row(4,f1(vec3_len(world.enemyPos17(*enemy)-world.ship.pos))+" u    Hülle "+std::to_string(int(std::ceil(enemy->hull)))+
+        row(4,f1(v3_len(world.enemyPos17(*enemy)-world.ship.pos))+" u    Hülle "+std::to_string(int(std::ceil(enemy->hull)))+
             "    Schild "+std::to_string(int(std::ceil(enemy->shield))),.93f,.96f,1);
         draw_hud_rect(px,py+107*s,width*float(world.lock17),3*s,.24f,1,.75f,1);
-        double z=vec3_dot(delta,camFwd),f=.5*winH/std::tan(.471238898);
-        double x=vec3_dot(delta,camRight),y=-vec3_dot(delta,camTrueUp);
+        double z=v3_dot(delta,camFwd),f=.5*winH/std::tan(.471238898);
+        double x=v3_dot(delta,camRight),y=-v3_dot(delta,camTrueUp);
         if(z<=0 && std::abs(x)+std::abs(y)<1.e-5)y=1.;
         double k=std::min({f/std::max(.0001,z),(.5*winW-36*s)/std::max(.0001,std::abs(x)),(.5*winH-44*s)/std::max(.0001,std::abs(y))});
         bool edge=z<=0||k*z<f-.001;

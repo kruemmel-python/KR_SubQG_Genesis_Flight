@@ -1,6 +1,6 @@
 # Quellen und Medien
 
-Genesis Flight V17 ist ein Projekt von KR Research Labs. Für den Spielcode gilt die [GNU General Public License, Version 3](../LICENSE).
+Genesis Flight V19 ist ein Projekt von KR Research Labs. Für den Spielcode gilt die [GNU General Public License, Version 3](../LICENSE).
 
 | Bestandteil | Herkunft und Verwendung |
 | --- | --- |
@@ -11,6 +11,6 @@ Genesis Flight V17 ist ein Projekt von KR Research Labs. Für den Spielcode gilt
 | Modelle | Projekteigene Modell- und Materialdaten im Wavefront-Format unter `assets/exported` |
 | Soundeffekte | Für das Spiel erzeugte und bearbeitete Effektaufnahmen unter `assets/exported/fx` |
 | Musik | Die bereitgestellten Titel Orbital Engagement, Radar Lock Engaged und Vector Strike in jeweils zwei Fassungen unter `assets/exported/music` |
-| Handbuch | Aufnahmen aus dem Spiel und Modellansichten. Die Druckvorlage liegt unter `scripts/build_handbuch17.py`. |
+| Handbuch | Aufnahmen aus dem Spiel und Modellansichten. Das PDF erklärt die Grundfunktionen. Die Planetera-Bilder stammen aus der neuen Fassung. |
 
 Die Veröffentlichung der Musik im Spiel enthält keine separate Freigabe zur eigenständigen Verwertung der Aufnahmen. Rechte an Drittkomponenten verbleiben bei den jeweiligen Rechteinhabern.

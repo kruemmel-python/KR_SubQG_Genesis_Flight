@@ -1,4 +1,4 @@
-// Universe member functions. HUD selection is independent of navigation.
+// UniverseV4 member functions. HUD selection is independent of navigation.
     struct Missile17 {
         Vec3 pos{},vel{},dir{};
         std::string target;
@@ -13,12 +13,12 @@
     bool autoTarget17=false;
     static constexpr int limit17=8;
 
-    static Vec3 enemyPos17(const gameplay::EnemyShip& e){return {e.px,e.py,e.pz};}
-    gameplay::EnemyShip* enemy17(const std::string& id){
+    static Vec3 enemyPos17(const v7::EnemyShip& e){return {e.px,e.py,e.pz};}
+    v7::EnemyShip* enemy17(const std::string& id){
         if(!id.empty())for(auto& e:enemies)if(e.id==id&&!e.destroyed&&e.hull>0)return &e;
         return nullptr;
     }
-    gameplay::EnemyShip* target17(){return enemy17(targetId17);}
+    v7::EnemyShip* target17(){return enemy17(targetId17);}
     void release17(){targetId17.clear();lock17=0;loss17.clear();lossTime17=0;}
     void clear_combat17(){
         battle17=0;release17();missiles17.clear();projectiles.clear();explosions.clear();
@@ -27,7 +27,7 @@
     // Entry time, not closest approach. Values above one mean no hit.
     static double entry17(Vec3 a,Vec3 b,Vec3 c,double r){
         Vec3 d=b-a,m=a-c;
-        double h=vec3_dot(d,m),s=vec3_len2(d),k=vec3_len2(m)-r*r;
+        double h=v3_dot(d,m),s=v3_len2(d),k=v3_len2(m)-r*r;
         if(k<=0)return 0;
         if(s<1e-14||h>=0||h*h<s*k)return 2;
         double t=k/(-h+std::sqrt(std::max(0.,h*h-s*k)));
@@ -35,19 +35,20 @@
     }
     double cover17(Vec3 a,Vec3 b,double radius=0){
         double t=entry17(a,b,stationPos,7.+radius);
+        for(const auto& port:localPorts18)t=std::min(t,entry17(a,b,port.pos,port.radius+radius));
         for(auto& obj:bodies)t=std::min(t,entry17(a,b,obj.worldPos,obj.radius+radius));
         for(auto& rock:sysAsteroids)t=std::min(t,entry17(a,b,rock.pos,rock.radius+radius));
         return t;
     }
     bool acquire17(bool next=false){
-        std::vector<gameplay::EnemyShip*> seen;
-        auto score=[&](const gameplay::EnemyShip* e){
+        std::vector<v7::EnemyShip*> seen;
+        auto score=[&](const v7::EnemyShip* e){
             Vec3 delta=enemyPos17(*e)-ship.pos;
-            return vec3_len(delta)+180.*(1.-vec3_dot(ship.forward(),vec3_norm(delta)));
+            return v3_len(delta)+180.*(1.-v3_dot(ship.forward(),v3_norm(delta)));
         };
         bool blocked=false;
         for(auto& e:enemies){
-            if(e.destroyed||e.hull<=0||vec3_len(enemyPos17(e)-ship.pos)>450)continue;
+            if(e.destroyed||(guard19(e)&&rank19()<gate19(e.galaxyIdx))||e.hull<=0||v3_len(enemyPos17(e)-ship.pos)>450)continue;
             if(cover17(ship.pos,enemyPos17(e))<=1){blocked=true;continue;}
             seen.push_back(&e);
         }
@@ -92,7 +93,7 @@
         Vec3 p=enemyPos17(*e);
         int k=rackKind17();
         if(k<0)return "Kein Werfer";
-        if(vec3_len(p-ship.pos)>(k?330.:240.))return "Außer Reichweite";
+        if(v3_len(p-ship.pos)>(k?330.:240.))return "Außer Reichweite";
         if(cover17(muzzle17(rackSlot17()),p,.32)<=1)return "Sicht verdeckt";
         if(yard.boats[yard.active].ammo[k]<=0)return "Keine Munition";
         return "";
@@ -111,7 +112,7 @@
         auto e=target17();
         std::string reason;
         if(!e)reason="Ziel zerstört";
-        else if(vec3_len(enemyPos17(*e)-ship.pos)>450)reason="Ziel verloren · Reichweite";
+        else if(v3_len(enemyPos17(*e)-ship.pos)>450)reason="Ziel verloren · Reichweite";
         else if(cover17(ship.pos,enemyPos17(*e))<=1)reason="Ziel verloren · verdeckt";
         if(!reason.empty()){
             release17();
@@ -144,13 +145,13 @@
             if(auto e=target17()){
                 Vec3 offset=enemyPos17(*e)-start;
                 Vec3 drift=Vec3{e->vx,e->vy,e->vz}-ship.vel;
-                Vec3 lead=vec3_norm(offset+drift*std::min(.55,vec3_len(offset)/speed));
-                if(vec3_dot(aim,vec3_norm(offset))>.65&&vec3_dot(aim,lead)>.65)aim=lead;
+                Vec3 lead=v3_norm(offset+drift*std::min(.55,v3_len(offset)/speed));
+                if(v3_dot(aim,v3_norm(offset))>.65&&v3_dot(aim,lead)>.65)aim=lead;
             }
             Vec3 v=ship.vel+aim*speed;
-            gameplay::Projectile p;p.active=true;p.ownerId=-1;
+            v7::Projectile p;p.active=true;p.ownerId=-1;
             p.px=start.x;p.py=start.y;p.pz=start.z;p.vx=v.x;p.vy=v.y;p.vz=v.z;
-            p.damage=(g?52.:22.)*(1.+ship.upgrades.weaponLvl*.4);
+            p.damage=(g?52.:22.)*(1.+ship.upgrades.weaponLvl*.4)*(1.+.15*career.laser[yard.active]);
             p.radius=g?1.6:1.;p.maxLife=(g?420.:300.)/speed;
             if(projectiles.size()>=MAX_PROJECTILES)projectiles.erase(projectiles.begin());
             projectiles.push_back(p);
@@ -170,20 +171,25 @@
         missileCd17=k?1.6:1.;lock17=0;rackCursor17=rackSlot17()+1;
         return true;
     }
-    void damage17(gameplay::EnemyShip& e,double dmg){
+    void damage17(v7::EnemyShip& e,double dmg){
+        if(e.destroyed||(guard19(e)&&rank19()<gate19(e.galaxyIdx)))return;
         battle17=6;spatial17(e.shield>0?fx.Glass:fx.Hull,enemyPos17(e),.34f,1.32f);e.hitFlash = 0.16;
         hitMarker.timer = 0.18; hitMarker.isKill = false;
         if (e.shield > 0.0) { double ab = std::min(e.shield, dmg); e.shield -= ab; dmg -= ab; }
         e.hull -= dmg;
         if (e.hull <= 0.0) {
-            e.hull = 0.0; e.destroyed = true; e.state = gameplay::AIState::DESTROYED;
+            e.hull = 0.0; e.destroyed = true; e.state = v7::AIState::DESTROYED;
             hitMarker.isKill = true; ++enemiesKilled;
-            spawn_explosion({e.px, e.py, e.pz}, e.type == gameplay::EnemyType::HEAVY_CORVETTE ? 2.2 : 1.3);
-            ship.credits += (e.type == gameplay::EnemyType::HEAVY_CORVETTE ? 220 : 120);
+            spawn_explosion({e.px, e.py, e.pz}, e.type == v7::EnemyType::HEAVY_CORVETTE ? 2.2 : 1.3);
+            ship.credits = std::min(1000000000,ship.credits+(e.type == v7::EnemyType::HEAVY_CORVETTE ? 220 : 120));
             set_status("GEGNER ZERSTOERT: " + e.name, 3.0);
+            if(!pirate18(e)&&!ship.invulnerable){
+                if(guard19(e))++career.guards;
+                earn19(guard19(e)?25:10,e.name+" besiegt");
+            }
             for (auto& m : missions) {
-                if (m.status != gameplay::MissionStatus::ACTIVE) continue;
-                if (m.type == gameplay::MissionType::COMBAT && (m.targetId == e.id || (m.id == "M-02" && e.galaxyIdx == 0 && e.type == gameplay::EnemyType::INTERCEPTOR))) {
+                if (pirate18(e)||guard19(e)||m.status != v7::MissionStatus::ACTIVE) continue;
+                if (m.type == v7::MissionType::COMBAT && (m.targetId == e.id || (m.id == "M-02" && e.galaxyIdx == 0 && e.type == v7::EnemyType::INTERCEPTOR))) {
                     m.progress = std::min(m.goal, m.progress + 1);
                     if (m.progress >= m.goal) complete_mission(m);
                 }
@@ -192,7 +198,7 @@
     }
     bool sweep17(Vec3 a,Vec3 b,double radius,double damage,bool rocket,double dt){
         double t=cover17(a,b,radius);
-        gameplay::EnemyShip* victim=nullptr;
+        v7::EnemyShip* victim=nullptr;
         for(auto& e:enemies)if(!e.destroyed){
             Vec3 delta={e.vx*dt,e.vy*dt,e.vz*dt};
             double s=entry17(a+delta,b,enemyPos17(e),e.hitRadius+radius);
@@ -243,14 +249,14 @@
             double h=std::min(dt,(m.kind?5.5:3.6)-m.life);
             if(h<=0)continue;
             auto e=enemy17(m.target);
-            if(!e||vec3_len2(enemyPos17(*e)-m.pos)>450.*450.)m.target.clear();
+            if(!e||v3_len2(enemyPos17(*e)-m.pos)>450.*450.)m.target.clear();
             else{
-                Vec3 toward=vec3_norm(enemyPos17(*e)-m.pos);
-                double angle=std::acos(std::clamp(vec3_dot(m.dir,toward),-1.,1.));
-                Vec3 axis=vec3_cross(m.dir,toward);
-                if(vec3_len2(axis)<1e-10)axis=vec3_cross(m.dir,std::abs(m.dir.y)<.9?Vec3{0,1,0}:Vec3{1,0,0});
+                Vec3 toward=v3_norm(enemyPos17(*e)-m.pos);
+                double angle=std::acos(std::clamp(v3_dot(m.dir,toward),-1.,1.));
+                Vec3 axis=v3_cross(m.dir,toward);
+                if(v3_len2(axis)<1e-10)axis=v3_cross(m.dir,std::abs(m.dir.y)<.9?Vec3{0,1,0}:Vec3{1,0,0});
                 double turn=std::min(angle,(m.kind?4.8:2.9)*h);
-                m.dir=vec3_norm(q_rotate(q_axis_angle(axis,turn),m.dir));
+                m.dir=v3_norm(q_rotate(q_axis_angle(axis,turn),m.dir));
             }
             double speed=m.kind?82.:95.;
             m.vel=m.dir*speed+(m.vel-m.dir*speed)*std::exp(-10*h);

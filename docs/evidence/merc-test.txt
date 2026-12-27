@@ -1,0 +1,24 @@
+PASS start and locked bounty
+PASS warp denied
+PASS manual approach denied
+PASS resume duel
+PASS live bounty kill
+PASS reputation alone cannot promote
+PASS weapon mounts
+PASS weapon mounts
+PASS weapon mounts
+PASS weapon mounts
+PASS weapon mounts
+PASS increasing difficulty
+PASS promotion and weapon limit
+PASS increasing difficulty
+PASS promotion and weapon limit
+PASS increasing difficulty
+PASS resume three targets
+PASS promotion and weapon limit
+PASS increasing difficulty
+PASS promotion and weapon limit
+PASS increasing difficulty
+PASS 163 promotions path plus platinum duel
+PASS escape and platinum
+PASS guard and upgrades persist

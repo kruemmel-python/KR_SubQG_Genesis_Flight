@@ -1,0 +1,32 @@
+PASS legacy import
+PASS migrated unique markets 20
+profile credits=1708 ship=3 galaxies=31 scans=20
+PASS import round trip
+PASS hangar credits universe
+PASS TERRAN-I registration and M-01
+PASS selected planet before overlapping moon
+PASS idempotent repeat
+PASS KRYO-II registration
+PASS real port in interaction radius
+PASS escort contract
+PASS purchase and debit
+PASS post-purchase reload with active contract
+PASS accept bounty while escort pending
+PASS bounty preserves cargo and escort
+PASS cargo per hull
+PASS pirate interception and lock
+PASS pirate checkpoint
+PASS escape without theft, failed protection
+PASS pirate combat and secured route
+PASS cooldown
+PASS handover increases market and pays
+PASS no duplicate
+PASS completion persists
+PASS reject truncated save atomically
+PASS Platin required
+PASS emergent body registered outside initial pool
+PASS proto port approach
+PASS distant market progression and reload
+arrival PL-01-1 TERRAN-I   /   Planetera   [6] Markt   [7] Fracht
+PASS return to initial market
+PLANETERA failures=0 markets=31 tick=200

@@ -31,7 +31,7 @@ try {
 } finally { $env:Path=$oldPath }
 $exe=@(Get-ChildItem -LiteralPath $bin -File -Filter '*.exe')
 if($exe.Count -ne 1){throw 'Expected exactly one executable'}
-$game="$out/SubQG_Genesis_Flight_V17.exe"
+$game="$out/SubQG_Genesis_Flight_V19.exe"
 Copy-Item -LiteralPath $exe[0].FullName -Destination $game -Force
 Copy-Item -LiteralPath "$bin/SDL3.dll","$KrHome/toolchain/bin/libiconv-2.dll" -Destination $out -Force
 if(!$WithoutDXR){Copy-Item -LiteralPath "$work/dx/GenesisDXR.dll" -Destination $out -Force}
@@ -42,7 +42,7 @@ foreach($file in 'START_GENESIS_FLIGHT.cmd','LICENSE','SDL3-LICENSE.txt','README
 Copy-Item -LiteralPath "$root/docs" -Destination $out -Recurse -Force
 Get-ChildItem "$root/scripts/START_*.cmd" | Copy-Item -Destination $out -Force
 if($Test -or $GraphicsTest){
-    $checks=@('--version','--selftest','--sound-test','--music-test','--pad-test')
+    $checks=@('--version','--selftest','--merc-test','--planetera-test','--sound-test','--music-test','--pad-test')
     if($GraphicsTest){
         $checks+=@('--smoke','--map-test','--path-test','--noise-test','--fleet-review','--route-test','--route-resume')
     }

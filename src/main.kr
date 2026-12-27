@@ -1,5 +1,5 @@
 // ============================================================================
-// SUBQG — GENESIS FLIGHT V17: Living Multi-Galaxy Universe & Real-Time FX
+// SUBQG — GENESIS FLIGHT V4: Living Multi-Galaxy Universe & Real-Time FX
 // Built with KR Unified Language (C++20 + Rust), SDL3, OpenGL + GLSL 1.20
 //
 // Features:
@@ -33,8 +33,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include "gameplay.hpp"
-#include "evolution.hpp"
+#include "gameplay_v7.hpp"
+#include "evolution_v8.hpp"
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -224,7 +224,7 @@ static bool has_glsl() { return p_glCreateShader && p_glCreateProgram && p_glUse
 #define glTexParameteri p_glTexParameteri
 #define glTexImage2D p_glTexImage2D
 #define glDeleteTextures p_glDeleteTextures
-#include "ui_font.hpp"
+#include "ui_font_v9.hpp"
 
 // --- Rust FFI Helpers (panic-free, pure algorithmic checks) ---
 fn rust_clamp_f64(val: f64, lo: f64, hi: f64) -> f64 {
@@ -267,19 +267,19 @@ struct Vec3 {
     Vec3& operator-=(const Vec3& o) { x-=o.x;y-=o.y;z-=o.z; return *this; }
     Vec3& operator*=(double s) { x*=s;y*=s;z*=s; return *this; }
 };
-static inline double vec3_dot(const Vec3& a,const Vec3& b){return a.x*b.x+a.y*b.y+a.z*b.z;}
-static inline Vec3 vec3_cross(const Vec3& a,const Vec3& b){return {a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};}
-static inline double vec3_len2(const Vec3& a){return vec3_dot(a,a);}
-static inline double vec3_len(const Vec3& a){return std::sqrt(vec3_len2(a));}
-static inline Vec3 vec3_norm(const Vec3& a){double l=vec3_len(a);return l>1e-12?a*(1.0/l):Vec3{};}
-static inline bool vec3_finite(const Vec3& a){return std::isfinite(a.x)&&std::isfinite(a.y)&&std::isfinite(a.z);}
-static inline Vec3 vec3_lerp(const Vec3& a,const Vec3& b,double t){return a+(b-a)*rust_clamp_f64(t,0.0,1.0);}
+static inline double v3_dot(const Vec3& a,const Vec3& b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+static inline Vec3 v3_cross(const Vec3& a,const Vec3& b){return {a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};}
+static inline double v3_len2(const Vec3& a){return v3_dot(a,a);}
+static inline double v3_len(const Vec3& a){return std::sqrt(v3_len2(a));}
+static inline Vec3 v3_norm(const Vec3& a){double l=v3_len(a);return l>1e-12?a*(1.0/l):Vec3{};}
+static inline bool v3_finite(const Vec3& a){return std::isfinite(a.x)&&std::isfinite(a.y)&&std::isfinite(a.z);}
+static inline Vec3 v3_lerp(const Vec3& a,const Vec3& b,double t){return a+(b-a)*rust_clamp_f64(t,0.0,1.0);}
 
 struct Quat { double w=1,x=0,y=0,z=0; };
 static inline Quat q_mul(const Quat& a,const Quat& b){return {a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z,a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w};}
 static inline Quat q_norm(const Quat& q){double l=std::sqrt(q.w*q.w+q.x*q.x+q.y*q.y+q.z*q.z);return l<1e-12?Quat{}:Quat{q.w/l,q.x/l,q.y/l,q.z/l};}
-static inline Quat q_axis_angle(const Vec3& axis,double rad){Vec3 n=vec3_norm(axis);double h=0.5*rad,s=std::sin(h);return q_norm({std::cos(h),n.x*s,n.y*s,n.z*s});}
-static inline Vec3 q_rotate(const Quat& q,const Vec3& v){Vec3 u{q.x,q.y,q.z},t=vec3_cross(u,v)*2.0;return v+t*q.w+vec3_cross(u,t);}
+static inline Quat q_axis_angle(const Vec3& axis,double rad){Vec3 n=v3_norm(axis);double h=0.5*rad,s=std::sin(h);return q_norm({std::cos(h),n.x*s,n.y*s,n.z*s});}
+static inline Vec3 q_rotate(const Quat& q,const Vec3& v){Vec3 u{q.x,q.y,q.z},t=v3_cross(u,v)*2.0;return v+t*q.w+v3_cross(u,t);}
 static inline void q_to_matrix16(const Quat& q,float m[16]){
     double xx=q.x*q.x,yy=q.y*q.y,zz=q.z*q.z,xy=q.x*q.y,xz=q.x*q.z,yz=q.y*q.z,wx=q.w*q.x,wy=q.w*q.y,wz=q.w*q.z;
     m[0]=(float)(1-2*(yy+zz));m[1]=(float)(2*(xy+wz));m[2]=(float)(2*(xz-wy));m[3]=0;
@@ -293,8 +293,8 @@ static inline void gl_set_perspective(double fov_deg,double aspect,double znear,
     glMultMatrixd(m);
 }
 static inline Vec3 transform_dir_view(const Vec3& eye,const Vec3& center,const Vec3& up,const Vec3& wd){
-    Vec3 f=vec3_norm(center-eye),s=vec3_norm(vec3_cross(f,up)),u=vec3_cross(s,f),d=vec3_norm(wd);
-    return {vec3_dot(d,s),vec3_dot(d,u),-vec3_dot(d,f)};
+    Vec3 f=v3_norm(center-eye),s=v3_norm(v3_cross(f,up)),u=v3_cross(s,f),d=v3_norm(wd);
+    return {v3_dot(d,s),v3_dot(d,u),-v3_dot(d,f)};
 }
 static inline Vec3 rotate_vec_inv_x(const Vec3& v, double deg){
     double r = -deg * 3.14159265358979323846 / 180.0;
@@ -302,7 +302,7 @@ static inline Vec3 rotate_vec_inv_x(const Vec3& v, double deg){
     return {v.x, v.y*c - v.z*s, v.y*s + v.z*c};
 }
 static inline void gl_set_lookat(const Vec3& eye,const Vec3& center,const Vec3& up){
-    Vec3 f=vec3_norm(center-eye),s=vec3_norm(vec3_cross(f,up)),u=vec3_cross(s,f);
+    Vec3 f=v3_norm(center-eye),s=v3_norm(v3_cross(f,up)),u=v3_cross(s,f);
     double m[16]={s.x,u.x,-f.x,0,s.y,u.y,-f.y,0,s.z,u.z,-f.z,0,0,0,0,1};
     glMultMatrixd(m); glTranslated(-eye.x,-eye.y,-eye.z);
 }
@@ -395,14 +395,14 @@ struct SubQGGenesisSim {
         topCoreNodes=giantComponent;std::sort(topCoreNodes.begin(),topCoreNodes.end(),[&](int a,int b){return nodeEnergy[a]>nodeEnergy[b];});if(topCoreNodes.size()>8)topCoreNodes.resize(8);
     }
     void inject_pulse_near(const Vec3& pos,double str=1.4){
-        if(giantComponent.empty())return;int bu=giantComponent[0];double bd=vec3_len2(nodePos3D[bu]-pos);
-        for(int u:giantComponent){double d=vec3_len2(nodePos3D[u]-pos);if(d<bd){bd=d;bu=u;}}
+        if(giantComponent.empty())return;int bu=giantComponent[0];double bd=v3_len2(nodePos3D[bu]-pos);
+        for(int u:giantComponent){double d=v3_len2(nodePos3D[u]-pos);if(d<bd){bd=d;bu=u;}}
         psi[bu]=rust_clamp_f64(psi[bu]+str,-4,4);pi[bu]=rust_clamp_f64(pi[bu]+0.55*str,-6,6);update_energies_and_cores();
     }
     Vec3 sample_gravity_3d(const Vec3& pos,double G=145,double soft=6.5) const {
         Vec3 acc{};double e2=soft*soft;
-        for(int u:giantComponent){double e=nodeEnergy[u];if(e<0.002)continue;Vec3 d=nodePos3D[u]-pos;double r2=vec3_len2(d)+e2;acc+=d*(G*e/(r2*std::sqrt(r2)));}
-        double mag=vec3_len(acc);if(mag>28)acc*=(28.0/mag);return vec3_finite(acc)?acc:Vec3{};
+        for(int u:giantComponent){double e=nodeEnergy[u];if(e<0.002)continue;Vec3 d=nodePos3D[u]-pos;double r2=v3_len2(d)+e2;acc+=d*(G*e/(r2*std::sqrt(r2)));}
+        double mag=v3_len(acc);if(mag>28)acc*=(28.0/mag);return v3_finite(acc)?acc:Vec3{};
     }
     double total_energy() const {double t=0;for(double e:nodeEnergy)t+=e;return t;}
     double mean_contraction_pct() const {if(edges.empty())return 0;double s=0;int c=0;for(const auto& e:edges){if(!inGiant[e.u]||!inGiant[e.v])continue;s+=(1-std::exp(e.logMetric));++c;}return c>0?(s/c)*100:0;}
@@ -632,7 +632,7 @@ struct Ship {
     double mass=1, hull=100, shield=60, energy=100, shieldDelay=0, fireCooldown=0;
     double radius=3.1, throttle=0;
     int credits = 120;
-    gameplay::Upgrades upgrades{};
+    v7::Upgrades upgrades{};
     bool flightAssist=true, invulnerable=false;
     void reset_safe(const Vec3& p){
         pos=p; vel={}; orient={};
@@ -666,8 +666,10 @@ static double quintic_smooth01(double t) {
 
 #include "sound17.hpp"
 #include "yard17.hpp"
+#include <set>
+#include "planetera.hpp"
 #include "yard_test17.hpp"
-struct Universe {
+struct UniverseV4 {
     Yard17 yard;
     SubQGGenesisSim subqg;
     Ship ship;
@@ -700,25 +702,26 @@ struct Universe {
     double fps = -1.0, statusTimer = 0.0; // -1.0 => HUD displays "FPS:--" until measured!
     std::string statusMsg = "Bereit";
 
-    // Gameplay: Unlimited Sector Registry, Combat, Missions, Station & Scanning
-    std::vector<gameplay::SectorRecord> discoveredSectors;
-    std::vector<gameplay::EnemyShip> enemies;
-    std::vector<gameplay::Projectile> projectiles;
-    std::vector<gameplay::ExplosionFX> explosions;
-    std::vector<gameplay::ScanRecord> scanLog;
-    std::vector<gameplay::Mission> missions;
-    gameplay::HitMarker hitMarker;
-    cosmos::CosmicEvolutionEngine evolution;
+    // V7 Gameplay: Unlimited Sector Registry, Combat, Missions, Station & Scanning
+    std::vector<v7::SectorRecord> discoveredSectors;
+    std::vector<v7::EnemyShip> enemies;
+    std::vector<v7::Projectile> projectiles;
+    std::vector<v7::ExplosionFX> explosions;
+    std::vector<v7::ScanRecord> scanLog;
+    std::vector<v7::Mission> missions;
+    v7::HitMarker hitMarker;
+    v8::CosmicEvolutionEngine evoV8;
     Vec3 stationPos{450, 32, -2060};
     bool missionOpen = false;
     bool showHelp = false;
     int stationTab = 0; // 0=Aufträge, 1=Reparatur, 2=Upgrades
     int uiScaleIdx = 1; // 0=100%, 1=125% (default), 2=150%, 3=175%, 4=200%
-    // Interactive 3D Universe Map state
+    // V9 Interactive 3D Universe Map state
     int mapLevel = 0;   // 0=UNIVERSE, 1=GALAXY, 2=SYSTEM
     double mapYaw = 0.52, mapPitch = 0.44, mapZoom = 1.0;
     int mapFocusGalaxy = 0;
-    int gravModelMode = 0; // 0 = C2 C2 Blend (default), 1 = SubQGEmergentGravity crossover [F3]
+    int gravModelMode = 0; // 0 = V6.1 C2 Blend (default), 1 = SubQGEmergentGravity crossover [F3]
+    std::string scanFocus18;
     double scanProgress = 0.0;
     int enemiesKilled = 0;
     static constexpr size_t MAX_PROJECTILES = 128;
@@ -727,9 +730,9 @@ struct Universe {
 
     // Discover/register ANY integer sector (sx, sy, sz) in [-32767, 32767] — NO global 8-galaxy cap!
     int discover_sector(int sx, int sy, int sz, bool markVisited = false, bool emergent = false) {
-        sx = cosmos::clamp_sector_coord(sx);
-        sy = cosmos::clamp_sector_coord(sy);
-        sz = cosmos::clamp_sector_coord(sz);
+        sx = v8::clamp_sector_coord(sx);
+        sy = v8::clamp_sector_coord(sy);
+        sz = v8::clamp_sector_coord(sz);
         std::string id = "SEC(" + std::to_string(sx) + "," + std::to_string(sy) + "," + std::to_string(sz) + ")";
         for (size_t i = 0; i < discoveredSectors.size(); ++i) {
             if (discoveredSectors[i].id == id) {
@@ -737,19 +740,19 @@ struct Universe {
                 return (int)i;
             }
         }
-        gameplay::SectorRecord r = gameplay::make_sector_record(subqg.seed, sx, sy, sz, emergent);
+        v7::SectorRecord r = v7::make_sector_record(subqg.seed, sx, sy, sz, emergent);
         r.visited = markVisited;
         discoveredSectors.push_back(std::move(r));
         return (int)discoveredSectors.size() - 1;
     }
 
-    void spawn_entities() {
-        evolution.reset();
+    void spawn_v7_entities() {
+        evoV8.reset();
         discoveredSectors.clear();
         discover_sector(0, 0, 0, true, false);
         discover_sector(1, 0, 0, false, false);
         discover_sector(-1, 0, 0, false, false);
-        missions = gameplay::make_default_missions();
+        missions = v7::make_default_missions();
         scanLog.clear();
         projectiles.clear();
         explosions.clear();
@@ -759,12 +762,12 @@ struct Universe {
         stationPos = galaxies[0].systemCenter + Vec3{52.0, 14.0, 68.0};
 
         enemies.clear();
-        auto add_e = [&](const std::string& id, const std::string& nm, gameplay::EnemyType ty, int gi, const Vec3& p) {
-            gameplay::EnemyShip e;
+        auto add_e = [&](const std::string& id, const std::string& nm, v7::EnemyType ty, int gi, const Vec3& p) {
+            v7::EnemyShip e;
             e.id = id; e.name = nm; e.type = ty; e.galaxyIdx = gi;
             e.px = p.x; e.py = p.y; e.pz = p.z;
             e.homeX = p.x; e.homeY = p.y; e.homeZ = p.z;
-            if (ty == gameplay::EnemyType::INTERCEPTOR) {
+            if (ty == v7::EnemyType::INTERCEPTOR) {
                 e.hull = e.maxHull = 55; e.shield = e.maxShield = 25; e.hitRadius = 3.8;
                 e.maxSpeed = 44; e.thrust = 30; e.fireInterval = 1.05; e.boltDamage = 7.0;
             } else {
@@ -773,21 +776,23 @@ struct Universe {
             }
             enemies.push_back(e);
         };
-        add_e("EN-RAID-01", "RAIDER-ALPHA", gameplay::EnemyType::INTERCEPTOR, 0, galaxies[0].systemCenter + Vec3{145, 10, 62});
-        add_e("EN-RAID-02", "RAIDER-BETA",  gameplay::EnemyType::INTERCEPTOR, 0, galaxies[0].systemCenter + Vec3{-115, 18, 95});
-        add_e("EN-HEAVY-01","IRON-VANGUARD",gameplay::EnemyType::HEAVY_CORVETTE, 0, galaxies[0].systemCenter + Vec3{190, -8, -140});
-        add_e("EN-VELA-01", "VELA-CORSAIR", gameplay::EnemyType::INTERCEPTOR, 1, galaxies[1].systemCenter + Vec3{95, 12, 70});
+        add_e("EN-RAID-01", "RAIDER-ALPHA", v7::EnemyType::INTERCEPTOR, 0, galaxies[0].systemCenter + Vec3{145, 10, 62});
+        add_e("EN-RAID-02", "RAIDER-BETA",  v7::EnemyType::INTERCEPTOR, 0, galaxies[0].systemCenter + Vec3{-115, 18, 95});
+        add_e("EN-HEAVY-01","IRON-VANGUARD",v7::EnemyType::HEAVY_CORVETTE, 0, galaxies[0].systemCenter + Vec3{190, -8, -140});
+        add_e("EN-VELA-01", "VELA-CORSAIR", v7::EnemyType::INTERCEPTOR, 1, galaxies[1].systemCenter + Vec3{95, 12, 70});
     }
 
     void spatial17(FlightAudio::Id sound,Vec3 pos,float vol,float rate=1){
         Vec3 delta=pos-ship.pos;
-        double d=vec3_len(delta);
+        double d=v3_len(delta);
         if(d>470)return;
-        float pan=float(vec3_dot(delta,ship.right())/std::max(1.,d));
+        float pan=float(v3_dot(delta,ship.right())/std::max(1.,d));
         fx.play(sound,vol/float(1+d*.009),rate,pan,36);
     }
 #include "combat17.hpp"
 #include "dock17.hpp"
+#include "ports18.hpp"
+#include "merc19.hpp"
 
     void spawn_explosion(const Vec3& p, double sc = 1.0) {
         spatial17(sc>.5?fx.Detonate:fx.Hull,p,sc>.5?.79f:.24f,sc>1.5?.73f:sc>.5?1.f:1.55f);
@@ -800,10 +805,10 @@ struct Universe {
         return false;
     }
 
-    void complete_mission(gameplay::Mission& m) {
-        if (m.status == gameplay::MissionStatus::COMPLETED) return;
-        fx.play(fx.Reward,.54f);m.status = gameplay::MissionStatus::COMPLETED;
-        ship.credits += m.rewardCredits;
+    void complete_mission(v7::Mission& m) {
+        if (m.status == v7::MissionStatus::COMPLETED) return;
+        fx.play(fx.Reward,.54f);m.status = v7::MissionStatus::COMPLETED;
+        ship.credits=std::min(1000000000,ship.credits+m.rewardCredits);
         set_status("AUFTRAG ERFUELLT: " + m.id + " (+" + std::to_string(m.rewardCredits) + " CR)", 4.0);
     }
 
@@ -811,7 +816,11 @@ struct Universe {
         int bestBi = -1; double bestD = 1e18;
         for (size_t i = 0; i < bodies.size(); ++i) {
             if (bodies[i].isStar) continue;
-            double d = vec3_len(ship.pos - bodies[i].worldPos) - bodies[i].radius;
+            double d = v3_len(ship.pos - bodies[i].worldPos) - bodies[i].radius;
+            if(selectedTarget>=0 && selectedTarget<int(navTargets.size()) &&
+               navTargets[selectedTarget].bodyIdx==int(i) && d<=ship.upgrades.scan_range()){
+                bestD=d;bestBi=int(i);break;
+            }
             if (d < bestD) { bestD = d; bestBi = (int)i; }
         }
         if (bestBi < 0 || bestD > ship.upgrades.scan_range()) {
@@ -819,21 +828,27 @@ struct Universe {
             return false;
         }
         const auto& b = bodies[bestBi];
-        if (has_scanned(b.id)) { set_status(b.name + " bereits gescannt", 2.0); return true; }
+        if(!allowed19(b.galaxyIdx))return false;
+        if(scanFocus18!=b.id){scanFocus18=b.id;scanProgress=0.;}
+        if (has_scanned(b.id)) { if(!economy.markets.count(b.id))register18(bestBi);set_status(b.name + " bereits gescannt", 2.0); return true; }
         fx.play(fx.Scan,.25f,float(.85+.4*scanProgress),0,330);scanProgress += dt * 0.75;
         if (scanProgress >= 1.0) {
             scanProgress = 0.0;
-            double fMag = vec3_len(sample_field(b.worldPos).accTotal);
+            double fMag = v3_len(sample_field(b.worldPos).accTotal);
             std::string pType = (b.planetType == 0 ? "TERRESTRISCH [E]" : (b.planetType == 2 ? "GASRIESE [D/E]" : "GESTEIN/EIS [D/E]"));
             scanLog.push_back({b.id, b.name, pType, b.radius, b.gm, b.orbitRadius, fMag, "PROZEDURAL+MODELLFELD"});
             ++scannedCount;
             fx.play(fx.Research);set_status("SCAN ABGESCHLOSSEN: " + b.name + " (+60 CR)", 3.5);
-            ship.credits += 60;
+            ship.credits=std::min(1000000000,ship.credits+60);
             for (auto& m : missions) {
-                if (m.status == gameplay::MissionStatus::COMPLETED) continue;
-                if ((m.type == gameplay::MissionType::RESEARCH || m.type == gameplay::MissionType::COMBINED) && m.targetId == b.id) {
+                if (m.status == v7::MissionStatus::COMPLETED) continue;
+                if ((m.type == v7::MissionType::RESEARCH || m.type == v7::MissionType::COMBINED) && m.targetId == b.id) {
                     m.progress = m.goal; complete_mission(m);
                 }
+            }
+            if(register18(bestBi)){
+                refreshPorts18();
+                set_status(b.name+" registriert   +60 CR   /   [6] Terminal anfliegen",4);
             }
             return true;
         }
@@ -860,7 +875,7 @@ struct Universe {
         return true;
     }
 
-    void step_combat(double dt) {
+    void step_v7_combat(double dt) {
         battle17=std::max(0.,battle17-dt);
         if (ship.fireCooldown > 0.0) ship.fireCooldown = std::max(0.0, ship.fireCooldown - dt);
         ship.energy = std::min(100.0, ship.energy + dt * 16.0);
@@ -872,45 +887,49 @@ struct Universe {
         for (size_t ei = 0; ei < enemies.size(); ++ei) {
             auto& e = enemies[ei];
             if (e.destroyed) continue;
+            if(guard19(e)&&(rank19()<gate19(e.galaxyIdx)||v3_len2(enemyPos17(e)-ship.pos)>950.*950.))continue;
             if (e.hitFlash > 0.0) e.hitFlash = std::max(0.0, e.hitFlash - dt);
             if (e.fireCooldown > 0.0) e.fireCooldown = std::max(0.0, e.fireCooldown - dt);
             e.shield = std::min(e.maxShield, e.shield + dt * 3.0);
 
             Vec3 ep{e.px, e.py, e.pz}, ev{e.vx, e.vy, e.vz};
-            Vec3 toP = ship.pos - ep; double distP = vec3_len(toP);
+            Vec3 toP = ship.pos - ep; double distP = v3_len(toP);
             Vec3 desiredDir{};
             if (distP > e.detectRange) {
-                e.state = gameplay::AIState::PATROL;
+                e.state = v7::AIState::PATROL;
                 e.patrolPhase += dt * 0.4;
                 Vec3 goal{e.homeX + std::cos(e.patrolPhase)*55.0, e.homeY + std::sin(e.patrolPhase*0.7)*14.0, e.homeZ + std::sin(e.patrolPhase)*55.0};
-                desiredDir = vec3_norm(goal - ep);
+                desiredDir = v3_norm(goal - ep);
             } else if (e.hull < e.maxHull * 0.22) {
-                e.state = gameplay::AIState::RETREAT;
-                desiredDir = vec3_norm(ep - ship.pos);
+                e.state = v7::AIState::RETREAT;
+                desiredDir = v3_norm(ep - ship.pos);
             } else if (distP > e.attackRange) {
-                e.state = gameplay::AIState::PURSUE;
-                desiredDir = vec3_norm(toP);
+                e.state = v7::AIState::PURSUE;
+                desiredDir = v3_norm(toP);
             } else {
-                battle17=6;e.state = gameplay::AIState::ATTACK;
-                desiredDir = (distP < e.minRange) ? vec3_norm(ep - ship.pos) : vec3_norm(vec3_cross(toP, {0,1,0}) + toP * 0.15);
+                battle17=6;e.state = v7::AIState::ATTACK;
+                desiredDir = (distP < e.minRange) ? v3_norm(ep - ship.pos) : v3_norm(v3_cross(toP, {0,1,0}) + toP * 0.15);
                 if (e.fireCooldown <= 0.0) {
                     e.fireCooldown = e.fireInterval;
-                    Vec3 aim = vec3_norm(toP);
-                    gameplay::Projectile pr; pr.active = true; pr.ownerId = (int)ei;
+                    Vec3 aim = v3_norm(toP);
+                    v7::Projectile pr; pr.active = true; pr.ownerId = (int)ei;
+                    if(pirate18(e)||guard19(e))pirateVolley19(e,int(ei),ep,aim);
+                    else {
                     Vec3 st = ep + aim * (e.hitRadius + 2.0);
                     pr.px = st.x; pr.py = st.y; pr.pz = st.z;
                     Vec3 bv = ev + aim * 125.0; pr.vx = bv.x; pr.vy = bv.y; pr.vz = bv.z;
                     pr.life = 0.0; pr.maxLife = 2.6; pr.damage = e.boltDamage; pr.radius = 1.2;
                     if (projectiles.size() >= MAX_PROJECTILES) projectiles.erase(projectiles.begin());
                     spatial17(fx.Zap,ep,.33f,.71f);projectiles.push_back(pr);
+                    }
                 }
             }
             Vec3 ag = gravityEnabled ? sample_field(ep).accTotal : Vec3{};
             ev += (desiredDir * e.thrust + ag) * dt;
             ev *= std::exp(-0.75 * dt);
-            double spd = vec3_len(ev); if (spd > e.maxSpeed) ev *= (e.maxSpeed / spd);
+            double spd = v3_len(ev); if (spd > e.maxSpeed) ev *= (e.maxSpeed / spd);
             ep += ev * dt;
-            Vec3 face = (distP <= e.detectRange && distP > 1e-3) ? vec3_norm(toP) : (spd > 0.5 ? vec3_norm(ev) : Vec3{e.fx,e.fy,e.fz});
+            Vec3 face = (distP <= e.detectRange && distP > 1e-3) ? v3_norm(toP) : (spd > 0.5 ? v3_norm(ev) : Vec3{e.fx,e.fy,e.fz});
             e.px = ep.x; e.py = ep.y; e.pz = ep.z;
             e.vx = ev.x; e.vy = ev.y; e.vz = ev.z;
             e.fx = face.x; e.fy = face.y; e.fz = face.z;
@@ -983,7 +1002,7 @@ struct Universe {
         std::vector<int> order;
         for(int i=0;i<(int)galaxies.size();++i)order.push_back(i);
         std::sort(order.begin(),order.end(),[&](int a,int b){
-            return vec3_len2(galaxies[a].center-ship.pos)<vec3_len2(galaxies[b].center-ship.pos);
+            return v3_len2(galaxies[a].center-ship.pos)<v3_len2(galaxies[b].center-ship.pos);
         });
         for(size_t i=PARTICLE_POOL;i<order.size();++i){
             auto& p=galaxies[order[i]].particles;
@@ -1058,9 +1077,9 @@ struct Universe {
             }
         }
 
-        // FIX (Finding F): Initialize ONLY newly created bodies (star + 2 proto-planets)!
+        // V6 FIX (Finding F): Initialize ONLY newly created bodies (star + 2 proto-planets)!
         // Existing galaxies/planets/moons keep their exact worldPos, vel, acc, and trails untouched.
-        ++emergedCount;
+        ++emergedCount;spawnGuard19(gIdx);
         for (int bi = starIdx; bi < (int)bodies.size(); ++bi) {
             init_body_orbit_single(bi);
         }
@@ -1210,7 +1229,7 @@ struct Universe {
             Asteroid a;
             a.pos=galaxies[0].systemCenter+Vec3{std::cos(ang)*dist,y,std::sin(ang)*dist};
             a.radius=3.2+rf()*4.2; a.rotAngle=rf()*360; a.rotSpeed=2.2+rf()*6.0;
-            a.rotAxis=vec3_norm({rf()-0.5,rf()-0.5,rf()-0.5}); a.meshType=i%3;
+            a.rotAxis=v3_norm({rf()-0.5,rf()-0.5,rf()-0.5}); a.meshType=i%3;
             sysAsteroids.push_back(a);
         }
         sysBeacons = {{1,bodies[1].worldPos+Vec3{0,21,12},false},{2,bodies[0].worldPos+Vec3{48,12,42},false},{3,bodies[4].worldPos+Vec3{-34,16,26},false}};
@@ -1218,8 +1237,10 @@ struct Universe {
         rebuild_nav_targets();
         selectedTarget = 0;
         ship=Ship{};yard=Yard17{};yard.apply(ship);
+        economy.reset(seed);visited18.clear();localPorts18.clear();departure18.clear();
+        career={};raid18=false;raidFrom18.clear();raidTo18.clear();pirateCooldown18=0;journeys18=0;
         clear_combat17();autoTarget17=false;preferredRack17=0;
-        spawn_entities();
+        spawn_v7_entities();
         ship.reset_safe({0.0, 280.0, -480.0});
         prevPos = ship.pos;
         smoothCamLocal = {0.0, 3.8, 14.0};
@@ -1248,7 +1269,7 @@ struct Universe {
         compute_body_accelerations();
     }
 
-    // Unified Field Interface shared by ship, planets, and moons (C2 C2 quintic boundary blend)
+    // Unified Field Interface shared by ship, planets, and moons (V6.1 C2 quintic boundary blend)
     // System shell: R_in = 320.0 (outside GLACIA-IV r=305), R_out = 480.0 (160 u smooth transition)
     static constexpr double SYS_BLEND_IN  = 320.0;
     static constexpr double SYS_BLEND_OUT = 480.0;
@@ -1258,12 +1279,12 @@ struct Universe {
         if (galaxies.empty()) { fs.valid = false; return fs; }
         int nearG = 0; double bestDG = 1e18;
         for (size_t i = 0; i < galaxies.size(); ++i) {
-            double d = vec3_len(pos - galaxies[i].center);
+            double d = v3_len(pos - galaxies[i].center);
             if (d < bestDG) { bestDG = d; nearG = (int)i; }
         }
         if (outNearGalaxy) *outNearGalaxy = nearG;
         const auto& g = galaxies[nearG];
-        double dSys = vec3_len(pos - g.systemCenter);
+        double dSys = v3_len(pos - g.systemCenter);
 
         // Helper evaluations (strictly compatible Plummer potentials)
         auto eval_sys = [&](Vec3& aB, Vec3& aS, double& pot) {
@@ -1274,7 +1295,7 @@ struct Universe {
                 if (b.galaxyIdx != nearG) continue;
                 Vec3 d = b.worldPos - pos;
                 double soft = (excludeBodyIdx >= 0) ? 1.0 : (b.radius * 0.45 + 2.0);
-                double r2 = vec3_len2(d) + soft * soft;
+                double r2 = v3_len2(d) + soft * soft;
                 double invR = 1.0 / std::sqrt(r2);
                 aB += d * (b.gm * invR * invR * invR);
                 pot -= b.gm * invR;
@@ -1285,7 +1306,7 @@ struct Universe {
         };
         auto eval_gal = [&](Vec3& aB, Vec3& aS, double& pot) {
             Vec3 dg = g.center - pos;
-            double r2 = vec3_len2(dg) + 180.0 * 180.0;
+            double r2 = v3_len2(dg) + 180.0 * 180.0;
             double invR = 1.0 / std::sqrt(r2);
             aB = dg * (180000.0 * invR * invR * invR);
             pot = -180000.0 * invR;
@@ -1329,8 +1350,8 @@ struct Universe {
         if (dSys <= SYS_BLEND_IN) {
             if (gravModelMode == 1) {
                 // Optional A/B mode: exact SubQGEmergentGravity.totalAcceleration single-dominant-attractor crossover
-                Vec3 d = g.systemCenter - pos; double r = std::max(1.0, vec3_len(d));
-                double gMag = gameplay::emergent_gravity_accel(7000.0, r, 0.04375);
+                Vec3 d = g.systemCenter - pos; double r = std::max(1.0, v3_len(d));
+                double gMag = v7::emergent_gravity_accel(7000.0, r, 0.04375);
                 fs.accBase = d * (gMag / r);
                 fs.potential = -7000.0 / r;
                 if (subqgPlanetCoupling > 0.0) fs.accSubQG = subqg.sample_gravity_3d(pos - g.systemCenter, 35.0, 14.0) * subqgPlanetCoupling;
@@ -1345,8 +1366,8 @@ struct Universe {
             }
         } else if (dSys < SYS_BLEND_OUT) {
             if (gravModelMode == 1) {
-                Vec3 d = g.systemCenter - pos; double r = std::max(1.0, vec3_len(d));
-                double gMag = gameplay::emergent_gravity_accel(7000.0, r, 0.04375);
+                Vec3 d = g.systemCenter - pos; double r = std::max(1.0, v3_len(d));
+                double gMag = v7::emergent_gravity_accel(7000.0, r, 0.04375);
                 fs.accBase = d * (gMag / r);
                 fs.potential = -7000.0 / r;
                 if (subqgPlanetCoupling > 0.0) fs.accSubQG = subqg.sample_gravity_3d(pos - g.systemCenter, 35.0, 14.0) * subqgPlanetCoupling;
@@ -1375,9 +1396,9 @@ struct Universe {
         }
 
         fs.accTotal = fs.accBase + fs.accSubQG;
-        double mag = vec3_len(fs.accTotal);
+        double mag = v3_len(fs.accTotal);
         if (mag > 28.0) fs.accTotal *= (28.0 / mag);
-        if (!vec3_finite(fs.accTotal)) { fs.accTotal = {}; fs.valid = false; }
+        if (!v3_finite(fs.accTotal)) { fs.accTotal = {}; fs.valid = false; }
         return fs;
     }
 
@@ -1388,7 +1409,7 @@ struct Universe {
             if (b.parentIdx < 0) continue;
             const auto& par = bodies[b.parentIdx];
             Vec3 d = par.worldPos - b.worldPos;
-            double r2 = vec3_len2(d) + 1.0; // Plummer core guard (matches Lean plummerDenomSq_pos)
+            double r2 = v3_len2(d) + 1.0; // Plummer core guard (matches Lean plummerDenomSq_pos)
             b.accBase = d * (par.gm / (r2 * std::sqrt(r2)));
             // Explicit residual SubQG-3D perturbation from the SAME unified field definition!
             if (subqgPlanetCoupling > 0.0 && !b.isStar) {
@@ -1414,7 +1435,7 @@ struct Universe {
         for (auto& b : bodies) {
             if (b.parentIdx < 0) continue;
             b.vel += b.acc * hd;
-            if (!vec3_finite(b.worldPos) || !vec3_finite(b.vel)) {
+            if (!v3_finite(b.worldPos) || !v3_finite(b.vel)) {
                 const auto& par = bodies[b.parentIdx];
                 b.worldPos = par.worldPos + Vec3{b.orbitRadius, 0, 0}; b.vel = {};
             }
@@ -1455,21 +1476,24 @@ struct Universe {
     void warp_to_selected() {
         if (selectedTarget < 0 || selectedTarget >= (int)navTargets.size()) return;
         auto& t = navTargets[selectedTarget];
+        if(!allowed19(t.galaxyIdx))return;
+        if(raid18){set_status("Piratenkontakt   /   200 u Abstand zum Entkommen",2);mapOpen=false;return;}
+        if(t.bodyIdx>=0&&economy.markets.count(t.id)){arrive18(t.bodyIdx);return;}
         if(t.bodyIdx>=0)t.pos=bodies.at(t.bodyIdx).worldPos;
         Vec3 arrival{};
         bool safe=false;
         for(int i=0;i<96 && !safe;++i){
             double a=2.399963*i;
-            Vec3 dir=i?vec3_norm({std::cos(a),std::sin(a*0.47),std::sin(a)}):vec3_norm({0.25,0.16,1.0});
+            Vec3 dir=i?v3_norm({std::cos(a),std::sin(a*0.47),std::sin(a)}):v3_norm({0.25,0.16,1.0});
             arrival=t.pos+dir*(t.safeDist+8*(i/24));
-            safe=vec3_finite(arrival);
+            safe=v3_finite(arrival);
             for(const auto& b:bodies){
-                double d=vec3_len(arrival-b.worldPos);
+                double d=v3_len(arrival-b.worldPos);
                 if(d<b.radius+ship.radius+6 || (b.isStar && d*d<950*b.starLuminosity/0.60))safe=false;
             }
-            for(const auto& rock:sysAsteroids)if(vec3_len(arrival-rock.pos)<ship.radius+rock.radius+5)safe=false;
-            for(const auto& e:enemies)if(!e.destroyed && vec3_len(arrival-Vec3{e.px,e.py,e.pz})<ship.radius+e.hitRadius+5)safe=false;
-            if(vec3_len(arrival-stationPos)<24)safe=false;
+            for(const auto& rock:sysAsteroids)if(v3_len(arrival-rock.pos)<ship.radius+rock.radius+5)safe=false;
+            for(const auto& e:enemies)if(!e.destroyed && v3_len(arrival-Vec3{e.px,e.py,e.pz})<ship.radius+e.hitRadius+5)safe=false;
+            if(v3_len(arrival-stationPos)<24)safe=false;
         }
         if(!safe){fx.play(fx.Deny);set_status("Kein sicherer Anflug möglich",3);return;}
         if (t.galaxyIdx >= 0 && t.galaxyIdx < (int)galaxies.size()) {
@@ -1477,9 +1501,11 @@ struct Universe {
             if (galaxies[t.galaxyIdx].status != "IN_ENTSTEHUNG") galaxies[t.galaxyIdx].status = "ENTDECKT";
         }
         clear_combat17(); ship.pos = arrival;
+        if(t.bodyIdx>=0)visited18.insert(t.id);
+        refreshPorts18();
         refresh_particles();
         prevPos = ship.pos; ship.vel = {};
-        Vec3 fwd = vec3_norm(t.pos - ship.pos);
+        Vec3 fwd = v3_norm(t.pos - ship.pos);
         double yaw = std::atan2(-fwd.x, -fwd.z), pitch = std::asin(rust_clamp_f64(fwd.y, -0.95, 0.95));
         ship.orient = q_norm(q_mul(q_axis_angle({0,1,0}, yaw), q_axis_angle({1,0,0}, pitch)));
         mapOpen = false;
@@ -1518,7 +1544,7 @@ struct Universe {
     }
     void center_map_on_player(){
         mapYaw=.52;mapPitch=.44;
-        if(mapLevel==2 && vec3_len(ship.pos-galaxies[mapFocusGalaxy].systemCenter)>450)
+        if(mapLevel==2 && v3_len(ship.pos-galaxies[mapFocusGalaxy].systemCenter)>450)
             return_to_universe_map();
         reset_map_camera(true);
     }
@@ -1561,8 +1587,8 @@ struct Universe {
         if (dt <= 0.0 || !std::isfinite(dt)) return;
         nearestBodyIdx = -1; nearestAltitude = 9999.0; nearestRadVel = 0.0;
         for (size_t i=0;i<bodies.size();++i) {
-            double alt = vec3_len(ship.pos - bodies[i].worldPos) - bodies[i].radius;
-            if (alt < nearestAltitude) { nearestAltitude=alt; nearestBodyIdx=(int)i; nearestRadVel=vec3_dot(ship.vel,vec3_norm(ship.pos-bodies[i].worldPos)); }
+            double alt = v3_len(ship.pos - bodies[i].worldPos) - bodies[i].radius;
+            if (alt < nearestAltitude) { nearestAltitude=alt; nearestBodyIdx=(int)i; nearestRadVel=v3_dot(ship.vel,v3_norm(ship.pos-bodies[i].worldPos)); }
         }
         effectiveCosmicScale = (nearestAltitude < 38.0) ? std::min(cosmicScale, 0.12) : cosmicScale;
 
@@ -1579,22 +1605,22 @@ struct Universe {
         Vec3 ag = gravityEnabled ? compute_gravity(ship.pos) : Vec3{};
         ship.lastThrustAcc = wt * tp;
         ship.lastGravAcc = ag;
-        hazardLevel = rust_classify_hazard(vec3_len(ag));
+        hazardLevel = rust_classify_hazard(v3_len(ag));
 
         ship.vel += (ship.lastThrustAcc + ag) * dt;
         if (ship.flightAssist) ship.vel *= std::exp(-1.15 * dt);
-        double spd = vec3_len(ship.vel), maxS = boost ? 240.0 : 95.0;
+        double spd = v3_len(ship.vel), maxS = boost ? 240.0 : 95.0;
         if (spd > maxS) ship.vel *= (maxS / spd);
         ship.pos += ship.vel * dt;
-        if (!vec3_finite(ship.pos) || !vec3_finite(ship.vel)) ship.reset_safe(galaxies[0].systemCenter + Vec3{0,25,210});
+        if (!v3_finite(ship.pos) || !v3_finite(ship.vel)) ship.reset_safe(galaxies[0].systemCenter + Vec3{0,25,210});
 
         for (const auto& b : bodies) {
-            Vec3 d = ship.pos - b.worldPos; double dist = vec3_len(d);
+            Vec3 d = ship.pos - b.worldPos; double dist = v3_len(d);
             double minD = b.radius + std::max(ship.radius,b.isStar ? 9.0 : 1.8);
             if (dist < minD) {
                 Vec3 n = dist>1e-6 ? d*(1.0/dist) : Vec3{0,1,0};
                 ship.pos = b.worldPos + n*(minD+0.1);
-                double vn = vec3_dot(ship.vel, n); if(vn<-.65)fx.play(fx.Hull,.57f,.81f,0,320);if (vn < 0) ship.vel -= n*(1.5*vn);
+                double vn = v3_dot(ship.vel, n); if(vn<-.65)fx.play(fx.Hull,.57f,.81f,0,320);if (vn < 0) ship.vel -= n*(1.5*vn);
                 if (!ship.invulnerable && b.isStar) { ship.hull=std::max(0.0,ship.hull-28*dt); hazardLevel=3; }
             }
             if (b.isStar) {
@@ -1605,14 +1631,14 @@ struct Universe {
         }
         for (auto& a : sysAsteroids) {
             a.rotAngle += a.rotSpeed * dt;
-            Vec3 d = ship.pos - a.pos; double dist = vec3_len(d), md = ship.radius + a.radius*0.92;
+            Vec3 d = ship.pos - a.pos; double dist = v3_len(d), md = ship.radius + a.radius*0.92;
             if (dist < md) {
                 Vec3 n = dist>1e-6 ? d*(1.0/dist) : Vec3{0,1,0};
-                ship.pos = a.pos + n*(md+0.12); double vn = vec3_dot(ship.vel,n); if(vn<-.65)fx.play(fx.Hull,.54f,1.12f,0,320);if(vn<0) ship.vel-=n*(1.6*vn);
+                ship.pos = a.pos + n*(md+0.12); double vn = v3_dot(ship.vel,n); if(vn<-.65)fx.play(fx.Hull,.54f,1.12f,0,320);if(vn<0) ship.vel-=n*(1.6*vn);
             }
         }
         for (auto& p : sysBeacons) {
-            if (!p.scanned && vec3_len(ship.pos - p.pos) < 14.0) { fx.play(fx.Research);p.scanned=true; ++scannedCount; subqg.inject_pulse_near(p.pos-galaxies[0].systemCenter,0.9); set_status("Sonde #"+std::to_string(p.id)+" gescannt!",3); }
+            if (!p.scanned && v3_len(ship.pos - p.pos) < 14.0) { fx.play(fx.Research);p.scanned=true; ++scannedCount; subqg.inject_pulse_near(p.pos-galaxies[0].systemCenter,0.9); set_status("Sonde #"+std::to_string(p.id)+" gescannt!",3); }
         }
     }
 
@@ -1625,11 +1651,11 @@ struct Universe {
         int subSteps = std::max(1, (int)std::ceil(dtC / 0.05));
         double h = dtC / (double)subSteps;
         for (int s = 0; s < subSteps; ++s) step_bodies_verlet(h);
-        evolution.step(dtC, cosmicTime, subqg.total_energy(), subqg.mean_contraction_pct());
+        evoV8.step(dtC, cosmicTime, subqg.total_energy(), subqg.mean_contraction_pct());
         check_emergence();
     }
 
-    // Single Synchronized Master Step (Finding J fix)
+    // V6 Single Synchronized Master Step (Finding J fix)
     void tick_simulation(double fixedDt, const Vec3& thr, double pi, double ya, double ro, bool boost, bool activeFlight) {
         if (paused) return;
         if (++subqgSyncTick >= 4) { // 15 Hz synchronized SubQG evolution (deterministic with 60 Hz physics)
@@ -1639,8 +1665,9 @@ struct Universe {
         }
         if (activeFlight) {
             prevPos = ship.pos;
-            step_physics(fixedDt, thr, pi, ya, ro, boost);
-            step_combat(fixedDt);
+            step_physics(fixedDt, thr, pi, ya, ro, boost);border19();
+            step_v7_combat(fixedDt);
+            step18(fixedDt);
         }
         step_cosmic(fixedDt);
     }
@@ -1649,8 +1676,8 @@ struct Universe {
         fs::create_directories(path.parent_path());
         auto tmp=path;tmp+=".writing";
         std::ofstream out(tmp); if (!out.is_open()) return false;
-        // Write all simulation and fleet records in the V17 format.
-        out << std::setprecision(17) << "SUBQG_GENESIS_SAVE 17\n";
+        // Keep the historical record order and require the V17 trailer.
+        out << std::setprecision(17) << "SUBQG_GENESIS_SAVE 19\n";
         out << subqg.seed << " " << subqg.universeMode << " " << subqg.simTime << " " << subqg.stepCount << " "
             << cosmicTime << " " << cosmicScale << " " << starAnimTime << " " << subqgPlanetCoupling << " "
             << emergedCount << " " << selectedTarget << " " << gravModelMode << "\n";
@@ -1669,37 +1696,37 @@ struct Universe {
         for (double v:subqg.pi)  out << v << " "; out << "\n";
         out << subqg.edges.size() << "\n";
         for (const auto& e:subqg.edges) out << e.logMetric << " "; out << "\n";
-        // persistence: scans, missions, destroyed enemies, discovered sectors
+        // V7 persistence: scans, missions, destroyed enemies, discovered sectors
         out << scanLog.size() << "\n";
         for (const auto& s : scanLog) out << s.bodyId << " " << s.localFieldMag << "\n";
         out << missions.size() << "\n";
         for (const auto& m : missions) out << m.id << " " << (int)m.status << " " << m.progress << "\n";
-        out << enemies.size() << "\n";
-        for (const auto& e : enemies) out << e.id << " " << (e.destroyed?1:0) << " " << e.hull << "\n";
+        out << (enemies.size()-size_t(raid18)) << "\n";
+        for (const auto& e : enemies) if(!pirate18(e))out << e.id << " " << (e.destroyed?1:0) << " " << e.hull << "\n";
         out << discoveredSectors.size() << "\n";
         for (const auto& sec : discoveredSectors) out << sec.sx << " " << sec.sy << " " << sec.sz << " " << (sec.visited?1:0) << " " << (sec.isEmergentEvent?1:0) << "\n";
-        // persistence: multi-stage cosmic evolution state & deduplicated event ledger
-        out << evolution.subqgEnergyIntegral << " " << evolution.couplingStrength << " " << evolution.nextEventId << "\n";
-        out << evolution.objects.size() << "\n";
-        for (const auto& o : evolution.objects)
+        // V8 persistence: multi-stage cosmic evolution state & deduplicated event ledger
+        out << evoV8.subqgEnergyIntegral << " " << evoV8.couplingStrength << " " << evoV8.nextEventId << "\n";
+        out << evoV8.objects.size() << "\n";
+        for (const auto& o : evoV8.objects)
             out << o.id << " " << o.parentId << " " << o.objKind << " " << o.stage << " " << o.progress << " "
                 << o.bornAtTime << " " << o.massParam << " " << o.radiusParam << " " << o.luminosityParam << " " << (o.reachable?1:0) << "\n";
-        out << evolution.events.size() << "\n";
-        for (const auto& ev : evolution.events)
+        out << evoV8.events.size() << "\n";
+        for (const auto& ev : evoV8.events)
             out << ev.eventId << " " << ev.cosmicTime << " " << ev.kind << " " << ev.targetId << " "
                 << ev.fromStage << " " << ev.toStage << " " << ev.subqgEnergy << " " << ev.contractionPct << "\n";
         out<<"NAV10 "<<navTargets.at(selectedTarget).id<<" "<<galaxies.size()<<"\n";
         for(const auto& g:galaxies)out<<g.id<<" "<<g.discovered<<" "<<g.status<<" "<<g.bornAtTime<<" "<<g.sourceEnergy<<"\n";
         yard.write(out,ship);
-        out<<"FLEET17 "<<autoTarget17<<" "<<preferredRack17<<" "<<enemiesKilled<<" "<<enemies.size()<<"\n";
-        for(auto& e:enemies)out<<e.id<<" "<<e.shield<<" "<<e.px<<" "<<e.py<<" "<<e.pz<<" "<<e.vx<<" "<<e.vy<<" "<<e.vz<<"\n";
-        out<<"END17\n";
+        out<<"FLEET17 "<<autoTarget17<<" "<<preferredRack17<<" "<<enemiesKilled<<" "<<(enemies.size()-size_t(raid18))<<"\n";
+        for(auto& e:enemies)if(!pirate18(e))out<<e.id<<" "<<e.shield<<" "<<e.px<<" "<<e.py<<" "<<e.pz<<" "<<e.vx<<" "<<e.vy<<" "<<e.vz<<"\n";
+        out<<"END17\n";write19(out);write18(out);
         out.close();
         if(!out.good())return false;
         return MoveFileExW(tmp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
     }
     bool load_state(const fs::path& path) {
-        Universe candidate;
+        UniverseV4 candidate;
         if(!candidate.read_snapshot(path))return false;
         candidate.eventLogPath=eventLogPath;
         candidate.uiScaleIdx=uiScaleIdx;
@@ -1710,25 +1737,27 @@ struct Universe {
     bool read_snapshot(const fs::path& path) {
         std::ifstream in(path); if (!in.is_open()) return false;
         std::string magic; int ver=0; in>>magic>>ver;
-        if (magic!="SUBQG_GENESIS_SAVE" || ver!=17) return false;
+        if (magic!="SUBQG_GENESIS_SAVE" || (ver!=19 && ver!=18 && ver!=17 && ver!=10 && ver!=8 && ver!=7 && ver!=5 && ver!=4 && ver!=3)) return false;
         int s=42,m=0,ec=0,sel=0,gm=0; double st=0,ct=0,cs=1,sat=0,spc=0.08; int64_t sc=0;
-        in>>s>>m>>st>>sc>>ct>>cs>>sat>>spc>>ec>>sel>>gm;
+        if (ver>=7) in>>s>>m>>st>>sc>>ct>>cs>>sat>>spc>>ec>>sel>>gm;
+        else if (ver>=5) in>>s>>m>>st>>sc>>ct>>cs>>sat>>spc>>ec>>sel;
+        else in>>s>>m>>st>>sc>>ct>>cs>>ec>>sel;
         if(!in || ec<0 || ec>MAX_GALAXIES-3)return false;
         populate(s, m);
         subqg.simTime=st; subqg.stepCount=sc; cosmicTime=ct; cosmicScale=cs;
-        { starAnimTime=sat; subqgPlanetCoupling=spc; }
-        gravModelMode=gm;
+        if (ver>=5) { starAnimTime=sat; subqgPlanetCoupling=spc; }
+        if (ver>=7) gravModelMode=gm;
         while (emergedCount < ec && (int)galaxies.size() < MAX_GALAXIES) spawn_emergent_galaxy(subqg.total_energy());
         selectedTarget = std::max(0, std::min((int)navTargets.size()-1, sel));
         int fa=1,inv=0,gr=1;
         in>>ship.pos.x>>ship.pos.y>>ship.pos.z>>ship.vel.x>>ship.vel.y>>ship.vel.z
           >>ship.orient.w>>ship.orient.x>>ship.orient.y>>ship.orient.z>>ship.hull;
-        in>>ship.shield>>ship.credits>>ship.upgrades.hullLvl>>ship.upgrades.shieldLvl>>ship.upgrades.weaponLvl>>ship.upgrades.scannerLvl;
+        if (ver>=7) in>>ship.shield>>ship.credits>>ship.upgrades.hullLvl>>ship.upgrades.shieldLvl>>ship.upgrades.weaponLvl>>ship.upgrades.scannerLvl;
         in>>fa>>inv>>gr;
         for(int level:{ship.upgrades.hullLvl,ship.upgrades.shieldLvl,ship.upgrades.weaponLvl,ship.upgrades.scannerLvl})
             if(level<0||level>100000)return false;
         prevPos=ship.pos; ship.flightAssist=(fa!=0); ship.invulnerable=(inv!=0); gravityEnabled=(gr!=0);
-        {
+        if (ver>=5) {
             size_t nb=0; in>>nb; if(nb!=bodies.size())return false;
             for (size_t i=0;i<nb;++i) {
                 Vec3 wp, wv; in>>wp.x>>wp.y>>wp.z>>wv.x>>wv.y>>wv.z;
@@ -1737,23 +1766,23 @@ struct Universe {
         }
         size_t np=0; in>>np; if(np!=subqg.psi.size())return false; if(np==subqg.psi.size()){for(size_t i=0;i<np;++i)in>>subqg.psi[i];for(size_t i=0;i<np;++i)in>>subqg.pi[i];}
         size_t ne=0; in>>ne; if(ne!=subqg.edges.size())return false; if(ne==subqg.edges.size())for(size_t i=0;i<ne;++i)in>>subqg.edges[i].logMetric;
-        {
+        if (ver>=7) {
             size_t ns=0; if(!(in>>ns)||ns>512)return false; scanLog.clear();
             for (size_t i=0;i<ns;++i) {
                 std::string bid; double fm=0; in>>bid>>fm;
-                scanLog.push_back({bid, bid, "GESP", 0, 0, 0, fm, "LOADED"});
+                scanLog.push_back({bid, bid, "GESP", 0, 0, 0, fm, "LOADED_V7"});
             }
-            size_t nm=0; if(!(in>>nm)||nm>64||(nm!=missions.size()))return false;
+            size_t nm=0; if(!(in>>nm)||nm>64||(ver>=17&&nm!=missions.size()))return false;
             for (size_t i=0;i<nm;++i) {
                 std::string mid; int mst=0, mpg=0; in>>mid>>mst>>mpg;
-                if((mid!=missions[i].id||mst<0||mst>2||mpg<0||mpg>missions[i].goal))return false;
-                for (auto& ms : missions) if (ms.id == mid) { ms.status = (gameplay::MissionStatus)mst; ms.progress = mpg; }
+                if(ver>=17&&(mid!=missions[i].id||mst<0||mst>2||mpg<0||mpg>missions[i].goal))return false;
+                for (auto& ms : missions) if (ms.id == mid) { ms.status = (v7::MissionStatus)mst; ms.progress = mpg; }
             }
-            size_t nen=0; if(!(in>>nen)||nen>128||(nen!=enemies.size()))return false;
+            size_t nen=0; if(!(in>>nen)||nen>128||(ver>=17&&nen!=(ver>=19?enemies.size():size_t(4))))return false;
             for (size_t i=0;i<nen;++i) {
                 std::string eid; int ed=0; double eh=0; in>>eid>>ed>>eh;
-                if((eid!=enemies[i].id||ed<0||ed>1||eh<0||eh>enemies[i].maxHull||bool(ed)!=(eh==0)))return false;
-                for (auto& en : enemies) if (en.id == eid) { en.destroyed = (ed!=0); en.hull = eh; if (en.destroyed) en.state = gameplay::AIState::DESTROYED; }
+                if(ver>=17&&(eid!=enemies[i].id||ed<0||ed>1||eh<0||eh>enemies[i].maxHull||bool(ed)!=(eh==0)))return false;
+                for (auto& en : enemies) if (en.id == eid) { en.destroyed = (ed!=0); en.hull = eh; if (en.destroyed) en.state = v7::AIState::DESTROYED; }
             }
             size_t nsec=0; if(!(in>>nsec)||nsec>100000)return false; discoveredSectors.clear();
             for (size_t i=0;i<nsec;++i) {
@@ -1761,29 +1790,29 @@ struct Universe {
                 discover_sector(sx, sy, sz, vis!=0, em!=0);
             }
         }
-        {
-            in >> evolution.subqgEnergyIntegral >> evolution.couplingStrength >> evolution.nextEventId;
-            size_t no=0; if(!(in>>no)||no>4096)return false; evolution.objects.clear();
+        if (ver>=8) {
+            in >> evoV8.subqgEnergyIntegral >> evoV8.couplingStrength >> evoV8.nextEventId;
+            size_t no=0; if(!(in>>no)||no>4096)return false; evoV8.objects.clear();
             for (size_t i=0;i<no;++i) {
-                cosmos::EvolvingObject o; int rch=0;
+                v8::EvolvingObject o; int rch=0;
                 in >> o.id >> o.parentId >> o.objKind >> o.stage >> o.progress >> o.bornAtTime
                    >> o.massParam >> o.radiusParam >> o.luminosityParam >> rch;
                 o.reachable = (rch != 0);
-                evolution.objects.push_back(std::move(o));
+                evoV8.objects.push_back(std::move(o));
             }
-            size_t nev=0; if(!(in>>nev)||nev>100000)return false; evolution.events.clear();
+            size_t nev=0; if(!(in>>nev)||nev>100000)return false; evoV8.events.clear();
             for (size_t i=0;i<nev;++i) {
-                cosmos::EvolutionEvent ev;
+                v8::EvolutionEvent ev;
                 in >> ev.eventId >> ev.cosmicTime >> ev.kind >> ev.targetId >> ev.fromStage >> ev.toStage
                    >> ev.subqgEnergy >> ev.contractionPct;
                 ev.originTag = "[C] SUBQG_EVOLUTION_EXT";
-                evolution.events.push_back(std::move(ev));
+                evoV8.events.push_back(std::move(ev));
             }
         }
         subqg.update_energies_and_cores();
-        compute_body_accelerations();
-        if(!in || !vec3_finite(ship.pos))return false;
-        {
+        if (ver>=5) compute_body_accelerations(); else update_orbits();
+        if(!in || !v3_finite(ship.pos))return false;
+        if(ver>=10){
             in>>std::ws;
             if(!in.eof()){
                 std::string tag,id;size_t count;
@@ -1797,19 +1826,19 @@ struct Universe {
                 if(selectedTarget<0)return false;
             }
         }
-        {
+        if(ver>=17){
             std::string tag;
             size_t count;
             if(!yard.read(in,ship)||!(in>>tag>>autoTarget17>>preferredRack17>>enemiesKilled>>count)
-               ||tag!="FLEET17"||count!=enemies.size()||preferredRack17<0||preferredRack17>1||enemiesKilled<0)return false;
-            for(auto& e:enemies){
+               ||tag!="FLEET17"||count!=(ver>=19?enemies.size():size_t(4))||preferredRack17<0||preferredRack17>1||enemiesKilled<0)return false;
+            for(size_t z=0;z<count;++z){auto& e=enemies[z];
                 if(!(in>>tag>>e.shield>>e.px>>e.py>>e.pz>>e.vx>>e.vy>>e.vz)||tag!=e.id||
-                    e.shield<0||e.shield>e.maxShield||!vec3_finite(enemyPos17(e)))return false;
+                    e.shield<0||e.shield>e.maxShield||!v3_finite(enemyPos17(e)))return false;
             }
-            if(!(in>>tag)||tag!="END17")return false;
+            if(!(in>>tag)||tag!="END17"||!read19(in,ver)||!restore18(in,ver))return false;
             in>>std::ws;if(!in.eof())return false;
-        }
-        if(!vec3_finite(ship.vel)||ship.credits<0||ship.credits>1000000000)return false;
+        }else {yard.apply(ship);if(!restore18(in,ver))return false;}
+        if(!v3_finite(ship.vel)||ship.credits<0||ship.credits>1000000000)return false;
         smoothCamLocal=Vec3{0,3.8,14}*(Yard17::hulls[yard.active].camera/14.);
         rebuild_nav_targets();
         refresh_particles();
@@ -1883,13 +1912,13 @@ static int run_parity_dump() {
     return 0;
 }
 
-#include "flight.hpp"
+#include "flight14.hpp"
 static int run_selftest(const fs::path& rootDir){
-    std::cout << "=== SUBQG GENESIS FLIGHT PHYSICS & UNIVERSE SELF-TEST ===\n";
+    std::cout << "=== SUBQG GENESIS FLIGHT V6 PHYSICS & UNIVERSE SELF-TEST ===\n";
     int fail = 0;
     auto check = [&](const std::string& nm, bool ok, const std::string& dt){std::cout<<(ok?"[PASS] ":"[FAIL] ")<<nm<<" | "<<dt<<"\n";if(!ok)++fail;};
 
-    Universe u; u.populate(42, 0);
+    UniverseV4 u; u.populate(42, 0);
     check("Initial_3_Distinct_Galaxies", u.galaxies.size()==3 && u.galaxies[0].shape!=u.galaxies[1].shape && u.galaxies[1].shape!=u.galaxies[2].shape,
           "count=" + std::to_string(u.galaxies.size()) + " types=" + u.galaxies[0].type + "," + u.galaxies[1].type + "," + u.galaxies[2].type);
 
@@ -1897,8 +1926,8 @@ static int run_selftest(const fs::path& rootDir){
     check("SubQG_Parity", u.subqg.giantComponent.size()==178 && u.subqg.edges.size()==328,
           "giant=" + std::to_string(u.subqg.giantComponent.size()) + " edges=" + std::to_string(u.subqg.edges.size()) + " dim=" + std::to_string(u.subqg.emergentDimension));
 
-    // Regression Test (Finding F): Galaxy emergence must NOT reset existing planet orbits!
-    Universe uReg; uReg.populate(42, 0);
+    // V6 Regression Test (Finding F): Galaxy emergence must NOT reset existing planet orbits!
+    UniverseV4 uReg; uReg.populate(42, 0);
     for (int i = 0; i < 40; ++i) { uReg.subqg.step(); uReg.step_bodies_verlet(0.05); }
     size_t oldCount = uReg.bodies.size();
     std::vector<Vec3> oldPos(oldCount), oldVel(oldCount);
@@ -1907,31 +1936,31 @@ static int run_selftest(const fs::path& rootDir){
     uReg.cosmicTime = 45.0; uReg.spawn_emergent_galaxy(uReg.subqg.total_energy());
     double maxPosDrift = 0.0, maxVelDrift = 0.0;
     for (size_t i = 0; i < oldCount; ++i) {
-        maxPosDrift = std::max(maxPosDrift, vec3_len(uReg.bodies[i].worldPos - oldPos[i]));
-        maxVelDrift = std::max(maxVelDrift, vec3_len(uReg.bodies[i].vel - oldVel[i]));
+        maxPosDrift = std::max(maxPosDrift, v3_len(uReg.bodies[i].worldPos - oldPos[i]));
+        maxVelDrift = std::max(maxVelDrift, v3_len(uReg.bodies[i].vel - oldVel[i]));
     }
-    bool newOk = (uReg.bodies.size() == oldCount + 6) && vec3_finite(uReg.bodies[oldCount+1].worldPos);
+    bool newOk = (uReg.bodies.size() == oldCount + 6) && v3_finite(uReg.bodies[oldCount+1].worldPos);
     uReg.step_bodies_verlet(0.05); // verify post-emergence stability
-    check("Emergence_NoOrbitReset", maxPosDrift == 0.0 && maxVelDrift == 0.0 && newOk,
+    check("V6_Emergence_NoOrbitReset", maxPosDrift == 0.0 && maxVelDrift == 0.0 && newOk,
           "oldBodies=" + std::to_string(oldCount) + " newBodies=" + std::to_string(uReg.bodies.size()-oldCount) + " maxPosDrift=" + std::to_string(maxPosDrift) + " maxVelDrift=" + std::to_string(maxVelDrift));
 
-    // Unified Field Check (Finding E): Ship vs test point at exact same position & time
+    // V6 Unified Field Check (Finding E): Ship vs test point at exact same position & time
     Vec3 probePos = uReg.bodies[1].worldPos + Vec3{12.0, 4.0, -8.0};
     FieldSample fA = uReg.sample_field(probePos);
     FieldSample fB = uReg.sample_field(probePos);
-    double fDiff = vec3_len(fA.accTotal - fB.accTotal);
-    check("UnifiedField_Deterministic_And_SystemSubQG", fA.valid && fDiff == 0.0 && vec3_len(fA.accSubQG) > 0.0 && fA.regionKind == 2,
-          "model=" + fA.modelId + " |accBase|=" + std::to_string(vec3_len(fA.accBase)) + " |accSubQG|=" + std::to_string(vec3_len(fA.accSubQG)));
+    double fDiff = v3_len(fA.accTotal - fB.accTotal);
+    check("V6_UnifiedField_Deterministic_And_SystemSubQG", fA.valid && fDiff == 0.0 && v3_len(fA.accSubQG) > 0.0 && fA.regionKind == 2,
+          "model=" + fA.modelId + " |accBase|=" + std::to_string(v3_len(fA.accBase)) + " |accSubQG|=" + std::to_string(v3_len(fA.accSubQG)));
 
-    // SubQG State Mutation Response
-    Universe uMut; uMut.populate(42, 0);
+    // V6 SubQG State Mutation Response
+    UniverseV4 uMut; uMut.populate(42, 0);
     FieldSample beforeM = uMut.sample_field(uMut.bodies[1].worldPos);
     uMut.subqg.inject_pulse_near(uMut.bodies[1].worldPos - uMut.galaxies[0].systemCenter, 2.5);
     FieldSample afterM = uMut.sample_field(uMut.bodies[1].worldPos);
-    double dSubQG = vec3_len(afterM.accSubQG - beforeM.accSubQG);
-    check("SubQG_StateMutation_Response", dSubQG > 1e-6, "dAccSubQG=" + std::to_string(dSubQG));
+    double dSubQG = v3_len(afterM.accSubQG - beforeM.accSubQG);
+    check("V6_SubQG_StateMutation_Response", dSubQG > 1e-6, "dAccSubQG=" + std::to_string(dSubQG));
 
-    // C2 Smooth Boundary Transition Vector Sweep [280..520] (step 2.0 u) + Endpoint Continuity
+    // V6.1 Smooth Boundary Transition Vector Sweep [280..520] (step 2.0 u) + Endpoint Continuity
     Vec3 sc = uReg.galaxies[0].systemCenter;
     FieldSample fIn  = uReg.sample_field(sc + Vec3{319.9, 0, 0});
     FieldSample fMid = uReg.sample_field(sc + Vec3{400.0, 0, 0});
@@ -1940,43 +1969,43 @@ static int run_selftest(const fs::path& rootDir){
     Vec3 prevA = uReg.sample_field(sc + Vec3{280.0, 0, 0}).accTotal;
     for (int r = 282; r <= 520; r += 2) {
         FieldSample f = uReg.sample_field(sc + Vec3{(double)r, 0, 0});
-        double jump = vec3_len(f.accTotal - prevA);
+        double jump = v3_len(f.accTotal - prevA);
         if (jump > maxVecJump) maxVecJump = jump;
-        double m = vec3_len(f.accTotal);
+        double m = v3_len(f.accTotal);
         if (m > maxMag) maxMag = m;
         prevA = f.accTotal;
     }
-    double jumpIn  = vec3_len(uReg.sample_field(sc + Vec3{320.1, 0, 0}).accTotal - fIn.accTotal);
-    double jumpOut = vec3_len(fOut.accTotal - uReg.sample_field(sc + Vec3{479.9, 0, 0}).accTotal);
+    double jumpIn  = v3_len(uReg.sample_field(sc + Vec3{320.1, 0, 0}).accTotal - fIn.accTotal);
+    double jumpOut = v3_len(fOut.accTotal - uReg.sample_field(sc + Vec3{479.9, 0, 0}).accTotal);
     // Inbound/outbound crossing test (no pos/vel NaN or spike across [320, 480])
-    Universe uCross; uCross.populate(42, 0);
+    UniverseV4 uCross; uCross.populate(42, 0);
     uCross.ship.reset_safe(uCross.galaxies[0].systemCenter + Vec3{310.0, 0, 0});
     uCross.ship.vel = {60.0, 0, 0}; uCross.ship.flightAssist = false;
     for (int s = 0; s < 200; ++s) uCross.step_physics(1.0/60.0, {}, 0, 0, 0, false);
-    bool crossOutOk = vec3_finite(uCross.ship.pos) && vec3_finite(uCross.ship.vel) && vec3_len(uCross.ship.lastGravAcc) < 1.0;
+    bool crossOutOk = v3_finite(uCross.ship.pos) && v3_finite(uCross.ship.vel) && v3_len(uCross.ship.lastGravAcc) < 1.0;
     // Save/Load mid-transition at dSys=400.0
     uCross.ship.pos = uCross.galaxies[0].systemCenter + Vec3{400.0, 0, 0};
     fs::path svMid = rootDir / "saves" / "selftest_mid_blend.subqgsave";
     uCross.save_state(svMid);
-    Universe uCrossL; uCrossL.load_state(svMid);
-    double midErr = vec3_len(uCrossL.sample_field(uCrossL.ship.pos).accTotal - uCross.sample_field(uCross.ship.pos).accTotal);
+    UniverseV4 uCrossL; uCrossL.load_state(svMid);
+    double midErr = v3_len(uCrossL.sample_field(uCrossL.ship.pos).accTotal - uCross.sample_field(uCross.ship.pos).accTotal);
     // Quantify naive Option B gauge-offset spike for documentation: -(pG - pS) * (1.875 / 160.0)
-    double pSys320 = fIn.potential, pGal320 = -180000.0 / std::sqrt(vec3_len2(uReg.galaxies[0].center - (sc + Vec3{320.0,0,0})) + 180.0*180.0);
+    double pSys320 = fIn.potential, pGal320 = -180000.0 / std::sqrt(v3_len2(uReg.galaxies[0].center - (sc + Vec3{320.0,0,0})) + 180.0*180.0);
     double optBPeakSpike = std::abs(pGal320 - pSys320) * (1.875 / 160.0);
     std::ostringstream trMsg;
     trMsg << std::fixed << std::setprecision(6)
-          << "d319.9=" << vec3_len(fIn.accTotal) << " d400=" << vec3_len(fMid.accTotal) << " d480.1=" << vec3_len(fOut.accTotal)
+          << "d319.9=" << v3_len(fIn.accTotal) << " d400=" << v3_len(fMid.accTotal) << " d480.1=" << v3_len(fOut.accTotal)
           << " maxVecStep2u=" << maxVecJump << " jIn=" << jumpIn << " jOut=" << jumpOut
           << " optBSpike=" << optBPeakSpike << " midSaveErr=" << midErr;
-    check("C2_SmoothBoundary_Transition", maxVecJump < 0.015 && jumpIn < 0.002 && jumpOut < 0.002 && crossOutOk && midErr < 1e-9, trMsg.str());
+    check("V61_SmoothBoundary_Transition", maxVecJump < 0.015 && jumpIn < 0.002 && jumpOut < 0.002 && crossOutOk && midErr < 1e-9, trMsg.str());
 
-    // Timestep Convergence Check (dt=0.05 vs dt=0.025 over T=2.5s)
-    Universe uc1; uc1.populate(42, 0); uc1.subqgPlanetCoupling = 0.0; uc1.compute_body_accelerations();
-    Universe uc2; uc2.populate(42, 0); uc2.subqgPlanetCoupling = 0.0; uc2.compute_body_accelerations();
+    // V6 Timestep Convergence Check (dt=0.05 vs dt=0.025 over T=2.5s)
+    UniverseV4 uc1; uc1.populate(42, 0); uc1.subqgPlanetCoupling = 0.0; uc1.compute_body_accelerations();
+    UniverseV4 uc2; uc2.populate(42, 0); uc2.subqgPlanetCoupling = 0.0; uc2.compute_body_accelerations();
     for (int i = 0; i < 50; ++i) uc1.step_bodies_verlet(0.05);
     for (int i = 0; i < 100; ++i) uc2.step_bodies_verlet(0.025);
-    double convErr = vec3_len(uc1.bodies[1].worldPos - uc2.bodies[1].worldPos);
-    check("Timestep_Convergence", convErr < 0.01, "TERRAN-I dt0.05_vs_0.025_err=" + std::to_string(convErr));
+    double convErr = v3_len(uc1.bodies[1].worldPos - uc2.bodies[1].worldPos);
+    check("V6_Timestep_Convergence", convErr < 0.01, "TERRAN-I dt0.05_vs_0.025_err=" + std::to_string(convErr));
 
     // Runtime Galaxy Emergence Event!
     u.cosmicScale = 16.0; u.effectiveCosmicScale = 16.0;
@@ -1986,134 +2015,142 @@ static int run_selftest(const fs::path& rootDir){
 
     // Travel to GAL-02 (VELA-SQG-02), GAL-04 (GENESIS-SQG-04), and back to GAL-01
     u.selectedTarget = 1; u.warp_to_selected();
-    bool atG2 = vec3_len(u.ship.pos - u.galaxies[1].center) < u.galaxies[1].radius;
-    u.selectedTarget = 3; u.warp_to_selected();
-    bool atG4 = vec3_len(u.ship.pos - u.galaxies[3].center) < u.galaxies[3].radius;
+    bool atG2 = v3_len(u.ship.pos - u.galaxies[1].center) < u.galaxies[1].radius;
+    u.selectedTarget = 3; auto beforeGate=u.ship.pos;u.warp_to_selected();
+    check("Bronze_Gate",v3_len(u.ship.pos-beforeGate)<.001&&u.statusMsg.find("Bronze")!=std::string::npos,"GAL-04");
+    u.career.rep=60;u.migrate19();u.warp_to_selected();
+    bool atG4 = v3_len(u.ship.pos - u.galaxies[3].center) < u.galaxies[3].radius;
     u.selectedTarget = 0; u.warp_to_selected();
-    bool atG1 = vec3_len(u.ship.pos - u.galaxies[0].center) < u.galaxies[0].radius;
+    bool atG1 = v3_len(u.ship.pos - u.galaxies[0].center) < u.galaxies[0].radius;
     check("MultiGalaxy_Travel_RoundTrip", atG2 && atG4 && atG1,
           "atG2=" + std::to_string(atG2) + " atG4=" + std::to_string(atG4) + " atG1=" + std::to_string(atG1));
 
     // Save/Load AFTER emergence preserves emerged GAL-04 + exact Verlet planet state!
-    fs::path sv = rootDir / "saves" / "orbit_test.subqgsave";
+    fs::path sv = rootDir / "saves" / "selftest_v6.subqgsave";
     bool okS = u.save_state(sv);
-    Universe u2; bool okL = u2.load_state(sv);
-    double posErr = (u2.bodies.size() > 1 && u.bodies.size() > 1) ? vec3_len(u2.bodies[1].worldPos - u.bodies[1].worldPos) : 999.0;
-    check("SaveLoad_WithEmergence_And_Verlet", okS && okL && u2.galaxies.size()==u.galaxies.size() && u2.emergedCount==u.emergedCount && posErr < 1e-9,
+    UniverseV4 u2; bool okL = u2.load_state(sv);
+    double posErr = (u2.bodies.size() > 1 && u.bodies.size() > 1) ? v3_len(u2.bodies[1].worldPos - u.bodies[1].worldPos) : 999.0;
+    check("SaveLoad_V6_WithEmergence_And_Verlet", okS && okL && u2.galaxies.size()==u.galaxies.size() && u2.emergedCount==u.emergedCount && posErr < 1e-9,
           "saved=" + std::to_string(okS) + " loaded=" + std::to_string(okL) + " galCount=" + std::to_string(u2.galaxies.size()) + " planetPosErr=" + std::to_string(posErr));
 
-    // A/B SubQG Planetary Coupling Control Test (TERRAN-I, 300 Velocity Verlet steps)
-    Universe uOn;  uOn.populate(42, 0);  uOn.subqgPlanetCoupling  = 0.08; uOn.compute_body_accelerations();
-    Universe uOff; uOff.populate(42, 0); uOff.subqgPlanetCoupling = 0.00; uOff.compute_body_accelerations();
+    // V6 A/B SubQG Planetary Coupling Control Test (TERRAN-I, 300 Velocity Verlet steps)
+    UniverseV4 uOn;  uOn.populate(42, 0);  uOn.subqgPlanetCoupling  = 0.08; uOn.compute_body_accelerations();
+    UniverseV4 uOff; uOff.populate(42, 0); uOff.subqgPlanetCoupling = 0.00; uOff.compute_body_accelerations();
     for (int s=0; s<300; ++s) { uOn.subqg.step(); uOff.subqg.step(); uOn.step_bodies_verlet(0.05); uOff.step_bodies_verlet(0.05); }
-    double dPos = vec3_len(uOn.bodies[1].worldPos - uOff.bodies[1].worldPos);
-    double dVel = vec3_len(uOn.bodies[1].vel - uOff.bodies[1].vel);
-    double aBase = vec3_len(uOn.bodies[1].accBase);
-    double aSubQG = vec3_len(uOn.bodies[1].accSubQG);
+    double dPos = v3_len(uOn.bodies[1].worldPos - uOff.bodies[1].worldPos);
+    double dVel = v3_len(uOn.bodies[1].vel - uOff.bodies[1].vel);
+    double aBase = v3_len(uOn.bodies[1].accBase);
+    double aSubQG = v3_len(uOn.bodies[1].accSubQG);
     std::ostringstream abMsg;
     abMsg << std::fixed << std::setprecision(6) << "TERRAN-I 300x0.05s: dPos=" << dPos << " dVel=" << dVel
           << " |accBase|=" << aBase << " |accSubQG|=" << aSubQG;
-    check("SubQG_Planetary_AB_Control", dPos > 1e-6 && dVel > 1e-6 && aSubQG > 0.0 && aSubQG < aBase, abMsg.str());
+    check("V6_SubQG_Planetary_AB_Control", dPos > 1e-6 && dVel > 1e-6 && aSubQG > 0.0 && aSubQG < aBase, abMsg.str());
 
-    // Check all 9 Blender assets (incl. enemies + research station)
+    // Check all 9 Blender assets (incl. V7 enemies + research station)
     const char* afs[9]={"spaceship.obj","asteroid_a.obj","asteroid_b.obj","asteroid_c.obj","asteroid_lod1.obj","beacon.obj","enemy_interceptor.obj","enemy_heavy.obj","research_station.obj"};
     bool aOk=true; std::string aSum;
     for(const char* af:afs){ObjMesh m;if(!m.load_from_obj(rootDir/"assets"/"exported"/af))aOk=false;aSum+=std::string(af)+":"+std::to_string(m.faceCount)+"t ";}
-    check("BlenderAssets_Load", aOk, aSum);
+    check("V7_BlenderAssets_Load", aOk, aSum);
 
-    // Unlimited Sector Streaming (>8 galaxies/sectors!)
-    Universe scenario; scenario.populate(42, 0);
-    for (int sx = 0; sx < 15; ++sx) scenario.discover_sector(sx, 0, 0, true, false);
-    int reIdx = scenario.discover_sector(7, 0, 0, true, false);
-    check("Unlimited_Sectors_Beyond_8", scenario.discoveredSectors.size() >= 15 && scenario.discoveredSectors[reIdx].sx == 7,
-          "discovered=" + std::to_string(scenario.discoveredSectors.size()) + " reLookup=" + scenario.discoveredSectors[reIdx].id);
+    // V7 Unlimited Sector Streaming (>8 galaxies/sectors!)
+    UniverseV4 uV7; uV7.populate(42, 0);
+    for (int sx = 0; sx < 15; ++sx) uV7.discover_sector(sx, 0, 0, true, false);
+    int reIdx = uV7.discover_sector(7, 0, 0, true, false);
+    check("V7_Unlimited_Sectors_Beyond_8", uV7.discoveredSectors.size() >= 15 && uV7.discoveredSectors[reIdx].sx == 7,
+          "discovered=" + std::to_string(uV7.discoveredSectors.size()) + " reLookup=" + uV7.discoveredSectors[reIdx].id);
 
-    // Swept Continuous Collision (no projectile tunneling!)
-    bool sweptOk = gameplay::swept_sphere_hit(0,0,-100, 0,0,100, 0,0,0, 3.6);
-    bool sweptMiss = !gameplay::swept_sphere_hit(0,12,-100, 0,12,100, 0,0,0, 3.6);
-    check("Swept_Projectile_CCD", sweptOk && sweptMiss, "hit=" + std::to_string(sweptOk) + " missOk=" + std::to_string(sweptMiss));
+    // V7 Swept Continuous Collision (no projectile tunneling!)
+    bool sweptOk = v7::swept_sphere_hit(0,0,-100, 0,0,100, 0,0,0, 3.6);
+    bool sweptMiss = !v7::swept_sphere_hit(0,12,-100, 0,12,100, 0,0,0, 3.6);
+    check("V7_Swept_Projectile_CCD", sweptOk && sweptMiss, "hit=" + std::to_string(sweptOk) + " missOk=" + std::to_string(sweptMiss));
 
-    // Full Vertical Slice: Scan -> Mission Complete -> Upgrade -> Combat Kill -> Save/Load
-    scenario.ship.pos = scenario.bodies[1].worldPos + Vec3{0, scenario.bodies[1].radius + 4.0, 0};
-    for (int i = 0; i < 10; ++i) scenario.try_scan_nearest(0.2);
-    bool scanOk = scenario.has_scanned("PL-01-1") && scenario.missions[0].status == gameplay::MissionStatus::COMPLETED;
-    int crAfterM1 = scenario.ship.credits;
-    bool upgOk = scenario.buy_upgrade(3); // Scanner upgrade (140 CR)
+    // V7 Full Vertical Slice: Scan -> Mission Complete -> Upgrade -> Combat Kill -> Save/Load V7
+    uV7.ship.pos = uV7.bodies[1].worldPos + Vec3{0, uV7.bodies[1].radius + 4.0, 0};
+    for (int i = 0; i < 10; ++i) uV7.try_scan_nearest(0.2);
+    bool scanOk = uV7.has_scanned("PL-01-1") && uV7.missions[0].status == v7::MissionStatus::COMPLETED;
+    int crAfterM1 = uV7.ship.credits;
+    bool upgOk = uV7.buy_upgrade(3); // Scanner upgrade (140 CR)
     // Combat: place player directly facing EN-RAID-01 and destroy it with continuous bolts
-    scenario.ship.pos = Vec3{scenario.enemies[0].px, scenario.enemies[0].py, scenario.enemies[0].pz + 20.0};
-    scenario.ship.orient = {}; scenario.ship.vel = {};
-    for (int shot = 0; shot < 12 && !scenario.enemies[0].destroyed; ++shot) {
-        scenario.ship.fireCooldown = 0.0; scenario.ship.energy = 100.0;
-        scenario.fire_player_weapon();
-        for (int s = 0; s < 10; ++s) scenario.step_combat(1.0/60.0);
+    uV7.ship.pos = Vec3{uV7.enemies[0].px, uV7.enemies[0].py, uV7.enemies[0].pz + 20.0};
+    uV7.ship.orient = {}; uV7.ship.vel = {};
+    for (int shot = 0; shot < 12 && !uV7.enemies[0].destroyed; ++shot) {
+        uV7.ship.fireCooldown = 0.0; uV7.ship.energy = 100.0;
+        uV7.fire_player_weapon();
+        for (int s = 0; s < 10; ++s) uV7.step_v7_combat(1.0/60.0);
     }
-    bool killOk = scenario.enemies[0].destroyed && scenario.enemiesKilled >= 1;
-    fs::path combatSave = rootDir / "saves" / "combat_test.subqgsave";
-    scenario.save_state(combatSave);
-    Universe scenarioL; bool ld7 = scenarioL.load_state(combatSave);
-    bool persOk = ld7 && scenarioL.has_scanned("PL-01-1") && scenarioL.missions[0].status == gameplay::MissionStatus::COMPLETED
-                  && scenarioL.ship.upgrades.scannerLvl == 1 && scenarioL.enemies[0].destroyed && scenarioL.discoveredSectors.size() >= 15;
-    check("Full_Vertical_Slice", scanOk && upgOk && killOk && persOk,
+    bool killOk = uV7.enemies[0].destroyed && uV7.enemiesKilled >= 1;
+    fs::path sv7 = rootDir / "saves" / "selftest_v7.subqgsave";
+    uV7.save_state(sv7);
+    UniverseV4 uV7L; bool ld7 = uV7L.load_state(sv7);
+    bool persOk = ld7 && uV7L.has_scanned("PL-01-1") && uV7L.missions[0].status == v7::MissionStatus::COMPLETED
+                  && uV7L.ship.upgrades.scannerLvl == 1 && uV7L.enemies[0].destroyed && uV7L.discoveredSectors.size() >= 15;
+    check("V7_Full_Vertical_Slice", scanOk && upgOk && killOk && persOk,
           "scan=" + std::to_string(scanOk) + " crAfterM1=" + std::to_string(crAfterM1) + " upg=" + std::to_string(upgOk)
           + " kill=" + std::to_string(killOk) + " persist=" + std::to_string(persOk));
 
-    // Grav Model A/B (C2 Blend vs SubQGEmergentGravity Crossover at dSys=400)
-    scenario.gravModelMode = 0; FieldSample fM0 = scenario.sample_field(scenario.galaxies[0].systemCenter + Vec3{400,0,0});
-    scenario.gravModelMode = 1; FieldSample fM1 = scenario.sample_field(scenario.galaxies[0].systemCenter + Vec3{400,0,0});
-    check("GravModel_AB_Toggle", fM0.valid && fM1.valid && fM0.modelId != fM1.modelId,
-          "blend=" + std::to_string(vec3_len(fM0.accTotal)) + " emergent=" + std::to_string(vec3_len(fM1.accTotal)));
+    // V7 Grav Model A/B (V6.1 Blend vs SubQGEmergentGravity Crossover at dSys=400)
+    uV7.gravModelMode = 0; FieldSample fM0 = uV7.sample_field(uV7.galaxies[0].systemCenter + Vec3{400,0,0});
+    uV7.gravModelMode = 1; FieldSample fM1 = uV7.sample_field(uV7.galaxies[0].systemCenter + Vec3{400,0,0});
+    check("V7_GravModel_AB_Toggle", fM0.valid && fM1.valid && fM0.modelId != fM1.modelId,
+          "blend=" + std::to_string(v3_len(fM0.accTotal)) + " emergent=" + std::to_string(v3_len(fM1.accTotal)));
 
-    // Multi-Stage Cosmic Evolution (Galaxy -> Star -> Planet) & SubQG Causality A/B
-    Universe uEvo; uEvo.populate(42, 0); uEvo.evolution.couplingStrength = 1.0;
-    Universe uNeu; uNeu.populate(42, 0); uNeu.evolution.couplingStrength = 0.0;
+    // V8 Multi-Stage Cosmic Evolution (Galaxy -> Star -> Planet) & SubQG Causality A/B
+    UniverseV4 uEvo; uEvo.populate(42, 0); uEvo.evoV8.couplingStrength = 1.0;
+    UniverseV4 uNeu; uNeu.populate(42, 0); uNeu.evoV8.couplingStrength = 0.0;
     for (int i = 0; i < 60; ++i) {
         uEvo.subqg.step(); uNeu.subqg.step();
         uEvo.cosmicTime += 0.6; uNeu.cosmicTime += 0.6;
-        uEvo.evolution.step(0.6, uEvo.cosmicTime, uEvo.subqg.total_energy(), uEvo.subqg.mean_contraction_pct());
-        uNeu.evolution.step(0.6, uNeu.cosmicTime, uNeu.subqg.total_energy(), uNeu.subqg.mean_contraction_pct());
+        uEvo.evoV8.step(0.6, uEvo.cosmicTime, uEvo.subqg.total_energy(), uEvo.subqg.mean_contraction_pct());
+        uNeu.evoV8.step(0.6, uNeu.cosmicTime, uNeu.subqg.total_energy(), uNeu.subqg.mean_contraction_pct());
     }
-    check("MultiStage_Galaxy_Evolution", uEvo.evolution.objects[0].stage == 3 && uEvo.evolution.objects[0].reachable,
-          std::string("stage=") + cosmos::galaxy_stage_label((cosmos::GalaxyStage)uEvo.evolution.objects[0].stage) + " I=" + std::to_string(uEvo.evolution.subqgEnergyIntegral));
-    check("MultiStage_Star_Evolution", uEvo.evolution.objects[1].stage == 3 && uEvo.evolution.objects[1].reachable,
-          std::string("stage=") + cosmos::star_stage_label((cosmos::StarStage)uEvo.evolution.objects[1].stage) + " lum=" + std::to_string(uEvo.evolution.objects[1].luminosityParam));
-    check("MultiStage_Planet_Evolution", uEvo.evolution.objects[2].stage == 3 && uEvo.evolution.objects[2].reachable,
-          std::string("stage=") + cosmos::planet_stage_label((cosmos::PlanetStage)uEvo.evolution.objects[2].stage) + " R=" + std::to_string(uEvo.evolution.objects[2].radiusParam));
-    check("SubQG_Causality_AB_Control", uEvo.evolution.events.size() == 9 && uNeu.evolution.events.size() == 0,
-          "activeEvents=" + std::to_string(uEvo.evolution.events.size()) + " neutralizedEvents=" + std::to_string(uNeu.evolution.events.size()));
+    check("V8_MultiStage_Galaxy_Evolution", uEvo.evoV8.objects[0].stage == 3 && uEvo.evoV8.objects[0].reachable,
+          std::string("stage=") + v8::galaxy_stage_label((v8::GalaxyStage)uEvo.evoV8.objects[0].stage) + " I=" + std::to_string(uEvo.evoV8.subqgEnergyIntegral));
+    check("V8_MultiStage_Star_Evolution", uEvo.evoV8.objects[1].stage == 3 && uEvo.evoV8.objects[1].reachable,
+          std::string("stage=") + v8::star_stage_label((v8::StarStage)uEvo.evoV8.objects[1].stage) + " lum=" + std::to_string(uEvo.evoV8.objects[1].luminosityParam));
+    check("V8_MultiStage_Planet_Evolution", uEvo.evoV8.objects[2].stage == 3 && uEvo.evoV8.objects[2].reachable,
+          std::string("stage=") + v8::planet_stage_label((v8::PlanetStage)uEvo.evoV8.objects[2].stage) + " R=" + std::to_string(uEvo.evoV8.objects[2].radiusParam));
+    check("V8_SubQG_Causality_AB_Control", uEvo.evoV8.events.size() == 9 && uNeu.evoV8.events.size() == 0,
+          "activeEvents=" + std::to_string(uEvo.evoV8.events.size()) + " neutralizedEvents=" + std::to_string(uNeu.evoV8.events.size()));
 
-    // Large Universe Bounds & Negative/Extreme Coordinates
+    // V8 Large Universe Bounds & Negative/Extreme Coordinates
     for (int sx = -12; sx < 12; ++sx) uEvo.discover_sector(sx, 0, 0, true, false);
     int iNeg = uEvo.discover_sector(-120, 5, 340, true, false);
     int iMax = uEvo.discover_sector(32767, 0, -32767, true, false);
     int iClp = uEvo.discover_sector(99999, 0, -99999, true, false);
-    check("Large_Universe_Negative_Far_Coords",
+    check("V8_Large_Universe_Negative_Far_Coords",
           uEvo.discoveredSectors.size() >= 26 && uEvo.discoveredSectors[iNeg].sx == -120 && uEvo.discoveredSectors[iMax].sx == 32767 && uEvo.discoveredSectors[iClp].sx == 32767,
           "count=" + std::to_string(uEvo.discoveredSectors.size()) + " neg=" + uEvo.discoveredSectors[iNeg].id + " clamped=" + uEvo.discoveredSectors[iClp].id);
 
-    // Save/Load Deduplicated Event Ledger
-    fs::path evolutionSave = rootDir / "saves" / "evolution_test.subqgsave";
-    uEvo.save_state(evolutionSave);
-    Universe uEvoL; bool ld8 = uEvoL.load_state(evolutionSave);
-    check("SaveLoad_NoDuplicate_Events",
-          ld8 && uEvoL.evolution.events.size() == uEvo.evolution.events.size() && uEvoL.evolution.nextEventId == uEvo.evolution.nextEventId && uEvoL.evolution.objects[2].stage == 3,
-          "events=" + std::to_string(uEvoL.evolution.events.size()) + " nextId=" + std::to_string(uEvoL.evolution.nextEventId));
+    // V8 Save/Load Deduplicated Event Ledger
+    fs::path sv8 = rootDir / "saves" / "selftest_v8.subqgsave";
+    uEvo.save_state(sv8);
+    UniverseV4 uEvoL; bool ld8 = uEvoL.load_state(sv8);
+    check("V8_SaveLoad_NoDuplicate_Events",
+          ld8 && uEvoL.evoV8.events.size() == uEvo.evoV8.events.size() && uEvoL.evoV8.nextEventId == uEvo.evoV8.nextEventId && uEvoL.evoV8.objects[2].stage == 3,
+          "events=" + std::to_string(uEvoL.evoV8.events.size()) + " nextId=" + std::to_string(uEvoL.evoV8.nextEventId));
 
-    Universe damage;
+    UniverseV4 damage;
     damage.populate(42,0);
     damage.ship.invulnerable=false;
     auto incoming=[&](double amount){
-        gameplay::Projectile p{};
+        v7::Projectile p{};
         p.active=true;p.ownerId=0;p.damage=amount;p.maxLife=2;
         p.px=damage.ship.pos.x;p.py=damage.ship.pos.y;p.pz=damage.ship.pos.z;
         damage.projectiles.push_back(p);
-        damage.step_combat(1./60);
+        damage.step_v7_combat(1./60);
     };
     incoming(75);
     bool hullHit=damage.ship.shield==0 && damage.ship.hull==85;
     incoming(99);
-    check("Damage_Respawn",hullHit && damage.ship.hull==100 &&
-        vec3_len(damage.ship.pos-damage.stationPos-Vec3{0,8,28})<1e-6,"shield hull station");
-    Universe pool;
+    check("V10_Damage_Respawn",hullHit && damage.ship.hull==100 &&
+        v3_len(damage.ship.pos-damage.stationPos-Vec3{0,8,28})<1e-6,"shield hull station");
+    auto legacy=rootDir/"saves"/"v9_fixture.subqgsave";
+    if(fs::exists(legacy)){
+        UniverseV4 previous;
+        check("V9_Original_Save",previous.load_state(legacy)&&previous.subqg.seed==42&&
+            previous.subqg.stepCount==80&&previous.evoV8.events.size()==9,"V9 selftest_v8");
+    }
+    UniverseV4 pool;
     pool.populate(42,0);pool.selectedTarget=4;
     for(int i=0;i<9;++i){pool.cosmicTime=16+22*i;pool.check_emergence();}
     std::unordered_map<std::string,int> ids;
@@ -2122,54 +2159,54 @@ static int run_selftest(const fs::path& rootDir){
     for(int i=0;i<(int)pool.galaxies.size();++i){
         if(pool.galaxies[i].particles.empty())remote=i;else ++visible;
     }
-    check("Pool_ID",visible==8 && remote>=0 && ids.size()==pool.navTargets.size() &&
+    check("V10_Pool_ID",visible==8 && remote>=0 && ids.size()==pool.navTargets.size() &&
         pool.navTargets[pool.selectedTarget].id=="PL-01-1","unique="+std::to_string(ids.size()));
     if(remote>=0){
-        pool.selectedTarget=remote;
-        Universe copy;
+        pool.career.rep=560;pool.migrate19();pool.selectedTarget=remote;
+        UniverseV4 copy;
         auto file=rootDir/"saves"/"pool.subqgsave";
         bool ok=pool.save_state(file)&&copy.load_state(file);
         if(ok)copy.warp_to_selected();
-        check("ColdTravel",ok && copy.selectedTarget==remote &&
-            !copy.galaxies[remote].particles.empty() && vec3_len(copy.ship.pos-copy.galaxies[remote].center)<500,
+        check("V10_ColdTravel",ok && copy.selectedTarget==remote &&
+            !copy.galaxies[remote].particles.empty() && v3_len(copy.ship.pos-copy.galaxies[remote].center)<500,
             pool.galaxies[remote].id);
     }
-    Universe cruise,boosted;
+    UniverseV4 cruise,boosted;
     cruise.populate(42,0);boosted.populate(42,0);
     for(int i=0;i<60;++i){
         cruise.tick_simulation(1./60,{0,0,1},0,0,0,false,true);
         boosted.tick_simulation(1./60,{0,0,1},0,0,0,true,true);
     }
-    check("Boost",vec3_len(boosted.ship.vel)>vec3_len(cruise.ship.vel)&&vec3_len(cruise.ship.vel)>1,
-        std::to_string(vec3_len(cruise.ship.vel))+" / "+std::to_string(vec3_len(boosted.ship.vel)));
+    check("V10_Boost",v3_len(boosted.ship.vel)>v3_len(cruise.ship.vel)&&v3_len(cruise.ship.vel)>1,
+        std::to_string(v3_len(cruise.ship.vel))+" / "+std::to_string(v3_len(boosted.ship.vel)));
     // Same initial velocity with no thrust and gravity disabled isolates the assist.
     cruise.gravityEnabled=false;
     cruise.ship.vel={12,0,0};cruise.ship.flightAssist=false;
     cruise.step_physics(1./60,{},0,0,0,false);
-    double driftSpeed=vec3_len(cruise.ship.vel);
+    double driftSpeed=v3_len(cruise.ship.vel);
     cruise.ship.flightAssist=true;
     cruise.step_physics(1./60,{},0,0,0,false);
-    check("Assist_Damping",std::abs(driftSpeed-12)<1e-8 &&
-          std::abs(vec3_len(cruise.ship.vel)-driftSpeed*std::exp(-1.15/60))<1e-8,
-          std::to_string(driftSpeed)+" -> "+std::to_string(vec3_len(cruise.ship.vel)));
+    check("V14_Assist_Damping",std::abs(driftSpeed-12)<1e-8 &&
+          std::abs(v3_len(cruise.ship.vel)-driftSpeed*std::exp(-1.15/60))<1e-8,
+          std::to_string(driftSpeed)+" -> "+std::to_string(v3_len(cruise.ship.vel)));
     auto& raider=cruise.enemies.at(0);
-    auto encounter=[&](double range,gameplay::AIState state){
+    auto encounter=[&](double range,v7::AIState state){
         cruise.ship.pos={raider.px,raider.py,raider.pz+range};
-        cruise.step_combat(1./60);
-        return raider.state==state&&vec3_finite({raider.px,raider.py,raider.pz});
+        cruise.step_v7_combat(1./60);
+        return raider.state==state&&v3_finite({raider.px,raider.py,raider.pz});
     };
-    bool response=encounter(raider.detectRange+10,gameplay::AIState::PATROL)
-        &&encounter((raider.detectRange+raider.attackRange)*.5,gameplay::AIState::PURSUE)
-        &&encounter(raider.attackRange-10,gameplay::AIState::ATTACK);
+    bool response=encounter(raider.detectRange+10,v7::AIState::PATROL)
+        &&encounter((raider.detectRange+raider.attackRange)*.5,v7::AIState::PURSUE)
+        &&encounter(raider.attackRange-10,v7::AIState::ATTACK);
     raider.hull=.1*raider.maxHull;
-    check("AI_Response",response&&encounter(raider.attackRange-10,gameplay::AIState::RETREAT),
+    check("V14_AI_Response",response&&encounter(raider.attackRange-10,v7::AIState::RETREAT),
           "patrol pursuit attack retreat");
-    Universe alarm;alarm.populate(42,0);
+    UniverseV4 alarm;alarm.populate(42,0);
     alarm.ship.pos=alarm.bodies[0].worldPos+Vec3{0,0,32};
     alarm.ship.lastGravAcc={9,0,0};alarm.gravityEnabled=true;alarm.ship.vel={0,0,-12};alarm.ship.hull=10;alarm.ship.shield=5;
     auto alarms=FlightAlert::read(alarm);
     alarm.ship.reset_safe({90000,0,0});alarm.ship.vel={};alarm.ship.lastGravAcc={};alarm.ship.shield=100;alarm.ship.hull=100;
-    check("Alerts",alarms.count()==5&&FlightAlert::read(alarm).count()==0,"collision hull star gravity shield clear");
+    check("V14_Alerts",alarms.count()==5&&FlightAlert::read(alarm).count()==0,"collision hull star gravity shield clear");
     check("V17_Shipyard",yardSelfTest17(),"inventory and hangar");
 #include "combat_tests17.hpp"
     std::cout << "SELF_TEST_RESULT: " << (fail==0?"ALL_PASS":"FAILED") << " (failures=" << fail << ")\n";
@@ -2181,6 +2218,11 @@ static int run_selftest(const fs::path& rootDir){
 // ============================================================================
 #include "gamepad17.hpp"
 #include "music_ui17.hpp"
+#include "trade_ui.hpp"
+#include <memory>
+#include "planetera_tests.hpp"
+#include "merc_tests19.hpp"
+#include "balance19.hpp"
 #include "photo.hpp"
 #include "yard_ui17.hpp"
 int main(int argc, char* argv[]) {
@@ -2195,6 +2237,9 @@ int main(int argc, char* argv[]) {
     bool soundOff=false,soundCheck=false;
     for(int i=1;i<argc;i++){
         std::string option=argv[i];
+        if(option=="--balance19")return balance19(i+1>=argc||std::string(argv[i+1])!="fixed",i+1<argc&&std::string(argv[i+1])=="strafe");
+        if(option=="--merc-test")return checkMerc19(rootDir);
+        if(option=="--planetera-test")return checkPlanetera(rootDir,i+1<argc?fs::path(argv[i+1]):fs::path{});
         if(option=="--music-test")return fx.music.test(rootDir)?0:45;
         if(option=="--sound-test")return fx.test(rootDir)?0:42;
         if(option=="--record-sound")fx.record(rootDir);
@@ -2202,7 +2247,7 @@ int main(int argc, char* argv[]) {
         if(option=="--fx-device-test")soundCheck=true;
     }
     if(routeResume&&routeTest)return 14;
-    bool selfTest=false, smokeTest=false, captureShots=false, benchmark=false, parityDump=false;
+    bool marketBench=false,selfTest=false, smokeTest=false, captureShots=false, benchmark=false, parityDump=false;
     for(int i=1;i<argc;++i){std::string a(argv[i]);if(a=="--selftest")selfTest=true;else if(a=="--smoke")smokeTest=true;else if(a=="--capture-screenshots")captureShots=true;else if(a=="--benchmark")benchmark=true;else if(a=="--parity-dump")parityDump=true;}
     bool movie=false;
     int preset=2;
@@ -2215,10 +2260,10 @@ int main(int argc, char* argv[]) {
     if (parityDump) return run_parity_dump();
     if (selfTest) return run_selftest(rootDir);
 
-    bool disableDpi=false,photoMode=false,pathTest=false,livePath=false;
+    bool legacyDpi=false,photoMode=false,pathTest=false,livePath=false;
     int pathSamples=0;
     bool forceDXR=false,glOnly=false,noiseTest=false,fxTest=false;
-    bool fleetBench=false,fleetReview=false;
+    bool fleetBench=false,fleetReview=false,korsarReview=false;
     bool skyControl=false,flyby=false,sweep=false,review=false,clip=false,profile=false,tour=false;
     int warningPrevious=0;double clearUntil=0;
     float testScale=0;
@@ -2228,7 +2273,9 @@ int main(int argc, char* argv[]) {
         if(option=="--path-test"){pathTest=true;pathSamples=4;}
         if(option=="--pathtrace")photoMode=true;
         if(option=="--path-live")livePath=true;
+        if(option=="--planetera-bench")marketBench=benchmark=true;
         if(option=="--fleet-bench")fleetBench=benchmark=true;
+        if(option=="--korsar-review")korsarReview=fleetReview=true;
         if(option=="--fleet-review")fleetReview=true;
         if(option=="--review")review=true;
         if(option=="--clip")clip=true;
@@ -2244,10 +2291,10 @@ int main(int argc, char* argv[]) {
         if(option=="--noise-test"){noiseTest=true;captureShots=true;livePath=true;}
         if(option.rfind("--samples=",0)==0)pathSamples=std::clamp(std::atoi(option.c_str()+10),1,4096);
         if(option.rfind("--bounces=",0)==0)RayTree::bounces=std::clamp(std::atoi(option.c_str()+10),1,6);
-        if(option=="--dpi-unaware")disableDpi=true;
+        if(option=="--dpi-unaware")legacyDpi=true;
         if(option=="--dpi-test-150")testScale=1.5f;
     }
-    SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS",disableDpi?"unaware":"permonitorv2");
+    SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS",legacyDpi?"unaware":"permonitorv2");
     if (!SDL_Init(SDL_INIT_VIDEO)) return 1;
     bool padTest=false;
     for(int i=1;i<argc;i++)if(std::string(argv[i])=="--pad-test")padTest=true;
@@ -2297,7 +2344,7 @@ int main(int argc, char* argv[]) {
               <<" planet="<<(progPlanet?"OK":"NO")<<" star="<<(progStar?"OK":"NO")<<" corona="<<(progCorona?"OK":"NO")<<" ring="<<(progRing?"OK":"NO")<<"\n";
 
     auto loc = [](GLuint p,const char* n)->GLint{return p?p_glGetUniformLocation(p,n):-1;};
-    ui::SmoothFont uiFont;
+    ui_v9::SmoothFont uiFont;
     bool fontOk = uiFont.init(L"Segoe UI");
     for(unsigned cp:{196u,214u,220u,228u,246u,252u,223u})
         if(fontOk && !uiFont.glyphs.count(cp))return 6;
@@ -2326,11 +2373,12 @@ int main(int argc, char* argv[]) {
     auto loadStart=SDL_GetTicksNS();
     ObjMesh meshShip, meshAst[3], meshAstLod1, meshBeacon, meshEnemyInt, meshEnemyHeavy, meshStation;
     std::unordered_map<std::string,ObjMesh> fleet17;
-    for(std::string id:{"fighter17","corvette17","titan17","pulse17","heavy17","photonrack17","seekerack17","shield17","boost17","photon17","seeker17"}){
+    for(std::string id:{"fighter17","corvette17","titan17","pulse17","heavy17","photonrack17","seekerack17","shield17","boost17","photon17","seeker17","trade_hub","trade_post","trade_rig","trade_hub_lod","trade_post_lod","trade_rig_lod",
+        "pirate_wespe","pirate_hornisse","pirate_jagdfalke","pirate_belagerer","pirate_dreadnought","cargo_ore","cargo_tech","cargo_food","cargo_gas"}){
         auto& m=fleet17[id];
         m.load_from_obj(expDir/(id+".obj"));
         if(!m.loaded||!fs::exists(expDir/(id+".mtl"))){
-            std::cerr<<"V17 missing model "<<id<<"\n";
+            std::cerr<<"V19 missing model "<<id<<"\n";
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,"Genesis Flight",("Modell fehlt: "+id+" · Paket vollständig entpacken. Spielstand bleibt erhalten.").c_str(),window);
             return 7;
         }
@@ -2349,7 +2397,7 @@ int main(int argc, char* argv[]) {
         if(!mesh->loaded){std::cerr<<"Asset fehlt in "<<expDir<<"\n";return 7;}
 
     std::cout<<"BUILD " SQG_VERSION " exe="<<argv[0]<<" assets_ms="<<(SDL_GetTicksNS()-loadStart)/1.e6<<"\n";
-    Universe world;
+    UniverseV4 world;
     world.eventLogPath=rootDir/"docs"/"universe_events.log";
     struct StopAudio {~StopAudio(){fx.stop();}} stopAudio;
     if(soundCheck){
@@ -2361,13 +2409,37 @@ int main(int argc, char* argv[]) {
     }
     if(!soundOff&&!fxTest&&!benchmark&&!captureShots&&!smokeTest&&!mapTest&&!routeTest&&!routeResume&&!fleetReview&&!padUI&&!clip&&!review)fx.start(rootDir);
     MusicPanel17 radio;
+    TradePanel18 trade;
     int menuSeed=42, menuMode=0;
-    fs::path saveFile = rootDir / "saves" / "genesis_save_v17.subqgsave";
+    fs::path saveFile = rootDir / "saves" / "genesis_save_v19.subqgsave";
     if(routeResume||routeTest){
-        saveFile=rootDir/"saves"/"route.subqgsave";
+        saveFile=rootDir/"saves"/"route14.subqgsave";
         world.eventLogPath=rootDir/"docs"/"route14_events.log";
     }
-    auto resumeGame=[&](){return world.load_state(saveFile);};
+    bool preserved18=false;
+    auto saveFlight18=[&](){
+        std::error_code ec;
+        if(!preserved18&&fs::exists(saveFile,ec)){
+            auto backup=saveFile;
+            backup+="."+std::to_string(SDL_GetTicksNS())+".bak";
+            if(!fs::copy_file(saveFile,backup,fs::copy_options::none,ec))return false;
+        }
+        preserved18=true;
+        return world.save_state(saveFile);
+    };
+    auto resumeGame=[&](){
+        if(fs::exists(saveFile)||routeResume||routeTest)return world.load_state(saveFile);
+        for(auto folder:{rootDir,rootDir.parent_path()/"release_v18",rootDir.parent_path()/"release_v17",rootDir.parent_path()/"release_v16"})for(auto name:{"genesis_save_v18.subqgsave","genesis_save_v17.subqgsave","genesis_save_v10.subqgsave","genesis_save_v8.subqgsave"}){
+            auto original=folder/"saves"/name;
+            if(!fs::exists(original))continue;
+            std::error_code error;
+            fs::create_directories(saveFile.parent_path(),error);
+            auto copy=saveFile.parent_path()/(std::string(name)+"."+std::to_string(SDL_GetTicksNS())+".bak");
+            if(!fs::copy_file(original,copy,fs::copy_options::none,error))return false;
+            return world.load_state(copy);
+        }
+        return false;
+    };
     bool inMenu = !(photoMode || smokeTest || captureShots || benchmark || movie);
     world.quality=preset;
     world.paused=movie;
@@ -2381,7 +2453,17 @@ int main(int argc, char* argv[]) {
         world.prevPos=world.ship.pos;
     }
 
-    const Vec3 defaultSunDir = vec3_norm({0.62, 0.34, -0.71});
+    if(marketBench){
+        for(int i=0;i<10;i++){world.cosmicTime=16+22*i;world.check_emergence();}
+        for(int i=0;i<int(world.bodies.size());++i)if(!world.bodies[i].isStar){
+            auto& b=world.bodies[i];
+            world.scanLog.push_back({b.id,b.name,b.kind,b.radius,b.gm,b.orbitRadius,0,"BENCH"});
+            world.register18(i);
+        }
+        world.target18("PL-01-1");world.warp_to_selected();
+        world.economy.advance(26.);
+    }
+    const Vec3 defaultSunDir = v3_norm({0.62, 0.34, -0.71});
     glEnable(GL_DEPTH_TEST); glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     if (glShadeModel) glShadeModel(GL_SMOOTH);
@@ -2394,7 +2476,8 @@ int main(int argc, char* argv[]) {
     struct PanelHit {MapButton bounds;int action;};
     std::vector<PanelHit> panelHits;
     int panelFocus=NewGame,pressedAction=-1;
-    bool sessionStarted=false,snapshot17=false;
+    bool sessionStarted=false,snapshot17=false,board19=false;
+    int tier19=0;std::string note19;
     auto activatePanel=[&](int action){
         fx.play(fx.Accept,.28f,1.14f);
         if(inMenu){
@@ -2405,7 +2488,7 @@ int main(int argc, char* argv[]) {
             }
             if(action==LoadGame){
                 if(resumeGame()){inMenu=false;world.set_status("Spielstand geladen",3);}
-                else {fx.play(fx.Deny,.3f);world.set_status("Kein gültiger Spielstand",3);}
+                else {fx.play(fx.Deny,.3f);world.set_status("Spielstand fehlt, ist beschädigt oder inkompatibel",3);}
             }
             if(action==SeedDown||action==SeedUp)
                 menuSeed=std::clamp(menuSeed+(action==SeedUp?1:-1),1,999);
@@ -2417,8 +2500,8 @@ int main(int argc, char* argv[]) {
             if(action>=Upgrade&&action<Mission)world.buy_upgrade(action-Upgrade);
             if(action>=Mission&&action-Mission<(int)world.missions.size()){
                 auto& m=world.missions[action-Mission];
-                if(m.status==gameplay::MissionStatus::AVAILABLE)m.status=gameplay::MissionStatus::ACTIVE;
-                if(m.status!=gameplay::MissionStatus::ACTIVE)return;
+                if(m.status==v7::MissionStatus::AVAILABLE)m.status=v7::MissionStatus::ACTIVE;
+                if(m.status!=v7::MissionStatus::ACTIVE)return;
                 fx.play(fx.Ping,.35f);world.set_status(m.id+"   "+m.desc,3);
                 for(int i=0;i<(int)world.navTargets.size();++i)
                     if(world.navTargets[i].id==m.targetId){world.selectedTarget=i;break;}
@@ -2448,7 +2531,7 @@ int main(int argc, char* argv[]) {
         float pixelX=(float)winW/std::max(1,logicalW),pixelY=(float)winH/std::max(1,logicalH);
         if(testScale>0){pixelX=pixelY=testScale;}
         if(routeTest||routeResume){
-#include "route.hpp"
+#include "route14.hpp"
         }else if(mapTest){
 #include "map_test.hpp"
         }
@@ -2477,7 +2560,62 @@ int main(int argc, char* argv[]) {
                 }
                 continue;
             }
-            pad17.event(ev,radio.open?Gamepad17::Radio:world.yard.open?Gamepad17::Hangar:inMenu?Gamepad17::Menu:world.missionOpen?Gamepad17::Orders:world.mapOpen?Gamepad17::Chart:Gamepad17::Flight,sessionStarted);
+            pad17.event(ev,(board19||trade.open)?Gamepad17::Trade:radio.open?Gamepad17::Radio:world.yard.open?Gamepad17::Hangar:inMenu?Gamepad17::Menu:world.missionOpen?Gamepad17::Orders:world.mapOpen?Gamepad17::Chart:Gamepad17::Flight,sessionStarted);
+            if(board19&&ev.type!=SDL_EVENT_QUIT&&ev.type!=SDL_EVENT_WINDOW_RESIZED){
+                if(ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat){
+                    auto k=ev.key.key;
+                    if(k==SDLK_F12)snapshot17=true;
+                    else if(k==SDLK_ESCAPE||k==SDLK_4)board19=false;
+                    else if(k==SDLK_UP||k==SDLK_DOWN){
+                        tier19=(tier19+(k==SDLK_UP?4:1))%5;note19.clear();
+                    }else if(k==SDLK_S){
+                        note19=world.tune19()?"Waffen des aktiven Schiffs verbessert":
+                            world.career.laser[world.yard.active]>=world.rank19()?"Ranglimit erreicht":"Zu wenig Credits";
+                    }else if(k==SDLK_RETURN){
+                        if(world.deploy19(tier19))board19=false;
+                        else note19=tier19>world.rank19()?std::string("Erreiche erst ")+world.ranks19[tier19]:
+                            world.ship.invulnerable?"Unverwundbarkeit mit I abschalten":"Einsatzgebiet blockiert";
+                    }
+                }
+                continue;
+            }
+            if(!inMenu&&!world.mapOpen&&!world.yard.open&&!world.missionOpen&&!radio.open&&!world.showHelp&&!trade.open&&!photoMode&&ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat&&ev.key.key==SDLK_4){
+                if(world.raid18)world.set_status("Erst kämpfen oder entkommen",2);
+                else {board19=true;tier19=world.rank19();note19.clear();}
+                continue;
+            }
+            if(trade.open&&ev.type==SDL_EVENT_WINDOW_RESIZED)trade.event(ev,pixelX,pixelY,world.economy,world.yard.active,world.ship.credits);
+            if(trade.open&&ev.type!=SDL_EVENT_QUIT&&ev.type!=SDL_EVENT_WINDOW_RESIZED){
+                if(ev.type==SDL_EVENT_KEY_DOWN&&ev.key.key==SDLK_F12)snapshot17=true;
+                else {
+                    auto done=[&](){return std::count_if(world.economy.jobs.begin(),world.economy.jobs.end(),[](auto& j){return j.status==2;});};
+                    auto before=done();
+                    trade.event(ev,pixelX,pixelY,world.economy,world.yard.active,world.ship.credits);
+                    if(done()>before){++world.career.deliveries;world.earn19(5,"Lieferung");world.economy.note+="   +5 Ruf";}
+                }
+                if(!trade.target.empty()){
+                    if(world.target18(trade.target))world.set_status("Flugziel "+world.navTargets[world.selectedTarget].name+"   /   N zum Terminal",3);
+                    trade.target.clear();trade.open=false;
+                }
+                continue;
+            }
+            if(!inMenu&&!world.mapOpen&&!world.yard.open&&!world.missionOpen&&!radio.open&&!world.showHelp&&ev.type==SDL_EVENT_KEY_DOWN&&!ev.key.repeat&&(ev.key.key==SDLK_6||ev.key.key==SDLK_7)){
+                bool cargo=ev.key.key==SDLK_7;
+                world.refreshPorts18();
+                auto id=world.near18();
+                if(world.raid18)world.set_status("Piraten!   Erst kämpfen oder entkommen",2);
+                else if(cargo||!id.empty()){
+                    if(!id.empty())world.departure18=id;
+                    mouseLook=false;trade.show(id,cargo);
+                }else if(auto port=world.near18(175);!port.empty()){
+                    if(world.target18(port))world.warp_to_selected();
+                }else world.set_status("Erst B scannen   /   M Karte   /   T Ziel   /   N zum Hafen",4);
+                continue;
+            }
+            if(world.raid18&&!inMenu&&!world.mapOpen&&!radio.open&&ev.type==SDL_EVENT_KEY_DOWN&&
+                (ev.key.key==SDLK_3||ev.key.key==SDLK_Y||ev.key.key==SDLK_HOME||ev.key.key==SDLK_BACKSPACE)){
+                world.set_status("Sprungsperre   /   Pirat besiegen oder 200 u Abstand",3);continue;
+            }
             if(ev.type==SDL_EVENT_KEY_DOWN&&(ev.key.key==SDLK_PERIOD||(!radio.open&&!world.yard.open&&ev.key.key==SDLK_5))){
                 if(!ev.key.repeat){radio.key(SDLK_PERIOD);mouseLook=false;pressedAction=-1;}
                 continue;
@@ -2662,7 +2800,7 @@ int main(int argc, char* argv[]) {
                     else if(k==SDLK_1&&!ev.key.repeat&&!world.paused)world.launch17();
                     else if(k==SDLK_K&&!world.paused&&!ev.key.repeat)world.fire_player_weapon();
                     else if (k==SDLK_B) world.try_scan_nearest(0.35);
-                    else if (k==SDLK_F3) { world.gravModelMode = 1 - world.gravModelMode; world.set_status(world.gravModelMode?"Physik: EMERGENT-CROSSOVER":"Physik: C2-BLEND",2.5); }
+                    else if (k==SDLK_F3) { world.gravModelMode = 1 - world.gravModelMode; world.set_status(world.gravModelMode?"Physik: EMERGENT-CROSSOVER":"Physik: V6.1 C2-BLEND",2.5); }
                     else if (k==SDLK_F4) { world.uiScaleIdx = (world.uiScaleIdx + 1) % 5; world.set_status("UI-Skalierung: " + std::to_string((int)(kUiScales[world.uiScaleIdx]*100)) + "%", 2.0); }
 
                     else if(k==SDLK_F7&&!ev.key.repeat)photoMode=true;
@@ -2680,7 +2818,7 @@ int main(int argc, char* argv[]) {
                     else if (k==SDLK_C) { world.freeCamera=!world.freeCamera; if(world.freeCamera) world.freeCamPos=world.ship.pos-world.ship.forward()*18+world.ship.up()*6; }
                     else if (k==SDLK_X) world.ship.flightAssist=!world.ship.flightAssist;
                     else if (k==SDLK_G) world.gravityEnabled=!world.gravityEnabled;
-                    else if (k==SDLK_I) world.ship.invulnerable=!world.ship.invulnerable;
+                    else if (k==SDLK_I&&!world.raid18) world.ship.invulnerable=!world.ship.invulnerable;
                     else if (k==SDLK_T) { world.selectedTarget=(world.selectedTarget+1)%(int)world.navTargets.size(); world.set_status("Ziel: "+world.navTargets[world.selectedTarget].name,2); }
                     else if (k==SDLK_N) world.warp_to_selected();
                     else if (k==SDLK_J) { fx.play(fx.Pulse,.52f);world.subqg.inject_pulse_near(world.ship.pos-world.galaxies[0].systemCenter,1.4); world.set_status("SubQG-Puls injiziert",2); }
@@ -2691,8 +2829,8 @@ int main(int argc, char* argv[]) {
                         world.set_status(world.quality==0?"Grafikqualität: Niedrig":world.quality==1?"Grafikqualität: Mittel":"Grafikqualität: Hoch",2.5);
                     }
                     else if (k==SDLK_F2) { vsyncMode=(vsyncMode==1)?0:1; SDL_GL_SetSwapInterval(vsyncMode); world.set_status(std::string("VSync: ")+(vsyncMode?"EIN":"AUS"),2); }
-                    else if (k==SDLK_F5) {bool ok=world.save_state(saveFile);fx.play(ok?fx.Accept:fx.Deny);world.set_status(ok?"Gespeichert!":"Speicherfehler!",2.5);}
-                    else if (k==SDLK_F9) {bool ok=resumeGame();fx.play(ok?fx.Accept:fx.Deny);world.set_status(ok?"Spielstand geladen":"Kein gültiger Spielstand",2.5);}
+                    else if (k==SDLK_F5) {bool ok=saveFlight18();fx.play(ok?fx.Accept:fx.Deny);world.set_status(ok?"Gespeichert!":"Speicherfehler!",2.5);}
+                    else if (k==SDLK_F9) {bool ok=resumeGame();fx.play(ok?fx.Accept:fx.Deny);world.set_status(ok?"Spielstand geladen":"Spielstand fehlt, ist beschädigt oder inkompatibel",2.5);}
                     else if (k==SDLK_BACKSPACE||k==SDLK_HOME) world.ship.reset_safe(world.galaxies[0].systemCenter+Vec3{0,25,210});
                 }
             }
@@ -2700,9 +2838,9 @@ int main(int argc, char* argv[]) {
 
         if(beforeMenu!=inMenu||beforeChart!=world.mapOpen||beforeOrders!=world.missionOpen||beforePause!=world.paused)
             fx.play(fx.Panel,.42f,inMenu||world.mapOpen||world.missionOpen||world.paused?.9f:1.34f);
-        const bool menuMusic=inMenu||world.yard.open||world.paused||world.missionOpen||world.mapOpen||world.showHelp||world.researchMode||radio.open||photoMode;
-        fx.scene(SDL_GetKeyboardFocus()==window||!fx.tape.empty(),inMenu,world.yard.open,world.paused||world.missionOpen||world.mapOpen||radio.open,
-            float(std::min(1.,vec3_len(world.ship.lastLocalInput))),vec3_len(world.ship.lastThrustAcc)>50.*Yard17::hulls[world.yard.active].accel,world.yard.active,
+        const bool menuMusic=board19||trade.open||inMenu||world.yard.open||world.paused||world.missionOpen||world.mapOpen||world.showHelp||world.researchMode||radio.open||photoMode;
+        fx.scene(SDL_GetKeyboardFocus()==window||!fx.tape.empty(),inMenu,world.yard.open,world.paused||world.missionOpen||world.mapOpen||radio.open||trade.open||board19,
+            float(std::min(1.,v3_len(world.ship.lastLocalInput))),v3_len(world.ship.lastThrustAcc)>50.*Yard17::hulls[world.yard.active].accel,world.yard.active,
             menuMusic?0:world.battle17>0?2:1);
         if(!fx.tape.empty()){
             static int previous=-2,priorGroup=-1,priorManual=-2;
@@ -2724,7 +2862,7 @@ int main(int argc, char* argv[]) {
             }
             if(f==19){std::cout<<"PAD_UI PASS menu and flight, single Back, both chords, pause unchanged\n";running=false;}
         }
-        // Scripted poses for ALL 11 real screenshots (including 2-frame star animation & 2 ring angles!)
+        // Scripted poses for ALL 11 real V4 screenshots (including 2-frame star animation & 2 ring angles!)
         bool overrideCam=false; Vec3 overEye{}, overTarget{}, overUp{0,1,0};
         if (captureShots&&!noiseTest) {
             world.mapOpen=false; world.researchMode=false; world.ship.lastLocalInput={};
@@ -2797,7 +2935,7 @@ int main(int argc, char* argv[]) {
             overTarget=world.galaxies[0].systemCenter+Vec3{0,55,155};
             overEye=overTarget+(shot==10?Vec3{0,3.8,14}:Vec3{5,3.6,9});
             if(shot==1||shot==2) for(const auto& e:world.enemies){
-                if((e.type==gameplay::EnemyType::HEAVY_CORVETTE)==(shot==2)){
+                if((e.type==v7::EnemyType::HEAVY_CORVETTE)==(shot==2)){
                     overTarget={e.px,e.py,e.pz}; overEye=overTarget+Vec3{5,4,-8}*(shot==2?1.52:1.0); break;
                 }
             }
@@ -2818,7 +2956,7 @@ int main(int argc, char* argv[]) {
         }
         probe.mark(0);
         constexpr double fixedDt = 1.0/60.0;
-        if (!radio.open && !inMenu && !world.yard.open && !world.paused && !captureShots && !review && !clip && !fleetBench && !fleetReview) {
+        if (!board19 && !trade.open && !radio.open && !inMenu && !world.yard.open && !world.paused && !captureShots && !review && !clip && !fleetBench && !fleetReview) {
             const bool* ks = SDL_GetKeyboardState(nullptr);
             Vec3 thr{};
             if(ks[SDL_SCANCODE_W])thr.z+=1;if(ks[SDL_SCANCODE_S])thr.z-=1;if(ks[SDL_SCANCODE_D])thr.x+=1;if(ks[SDL_SCANCODE_A])thr.x-=1;
@@ -2833,7 +2971,7 @@ int main(int argc, char* argv[]) {
             if (!world.mapOpen&&!world.missionOpen&&world.freeCamera) {
                 world.freeYaw-=mdx*0.004; world.freePitch=rust_clamp_f64(world.freePitch-mdy*0.004,-1.4,1.4);
                 Vec3 f{std::sin(world.freeYaw)*std::cos(world.freePitch),std::sin(world.freePitch),-std::cos(world.freeYaw)*std::cos(world.freePitch)};
-                world.freeCamPos+=(f*thr.z+vec3_norm(vec3_cross(f,{0,1,0}))*thr.x+Vec3{0,thr.y,0})*(frameDt*(boost?240:65));
+                world.freeCamPos+=(f*thr.z+v3_norm(v3_cross(f,{0,1,0}))*thr.x+Vec3{0,thr.y,0})*(frameDt*(boost?240:65));
                 thr={};pi=ya=ro=0;
             }
             physicsAccum = std::min(physicsAccum + frameDt, fixedDt * 4.0);
@@ -2859,8 +2997,8 @@ int main(int argc, char* argv[]) {
             world.currentGalaxyIdx=1;world.selectedTarget=1;
             world.starAnimTime=2;
             auto p=world.bodies[9].worldPos;
-            Vec3 sun=vec3_norm(world.bodies[6].worldPos-p);
-            Vec3 east=vec3_norm(vec3_cross(sun,Vec3{0,1,0}));
+            Vec3 sun=v3_norm(world.bodies[6].worldPos-p);
+            Vec3 east=v3_norm(v3_cross(sun,Vec3{0,1,0}));
             double a=1.96-.009*totalFrames;
             overrideCam=true;overTarget=p;
             overEye=p+(sun*std::cos(a)+east*std::sin(a))*129.+Vec3{0,28,0};
@@ -2878,7 +3016,7 @@ int main(int argc, char* argv[]) {
                     if(world.navTargets[j].bodyIdx==9)world.selectedTarget=j;
             }
         }else if(review||clip){
-#include "review.hpp"
+#include "review14.hpp"
         }
         probe.mark(1);
         // =================== 3D RENDER PASS (Sub-Frame Interpolated Floating Origin) ===================
@@ -2888,37 +3026,48 @@ int main(int argc, char* argv[]) {
         glMatrixMode(GL_PROJECTION); glLoadIdentity(); gl_set_perspective(54.0,(double)winW/std::max(1,winH),0.4,12000.0);
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
 
-        if(fleetReview||fleetBench){
+        if(korsarReview){
+            int k=std::clamp((totalFrames-1)/2,0,4);
+            world.clear_combat17();world.enemies.clear();
+            world.career.rep=560;world.migrate19();world.career.hunt=k;
+            v7::EnemyShip e;world.configure18(e,k>=3);world.scale19(e,k);
+            Vec3 base=world.ship.pos+Vec3{0,80,0};
+            e.px=base.x;e.py=base.y;e.pz=base.z;e.fx=e.fy=0;e.fz=-1;
+            world.enemies.push_back(e);
+            overrideCam=true;overTarget=base;
+            overEye=base+v3_norm(totalFrames%2?Vec3{.5,.58,-1}:Vec3{-.55,.5,1})*e.hitRadius*3.35;
+            overUp={0,1,0};
+        }else if(fleetReview||fleetBench){
 #include "review17.hpp"
         }
         double rAlpha = (!inMenu && !world.paused && !captureShots) ? rust_clamp_f64(physicsAccum/fixedDt,0,1) : 1.0;
-        Vec3 origin = (!inMenu && !world.paused && !captureShots) ? vec3_lerp(world.prevPos, world.ship.pos, rAlpha) : world.ship.pos;
+        Vec3 origin = (!inMenu && !world.paused && !captureShots) ? v3_lerp(world.prevPos, world.ship.pos, rAlpha) : world.ship.pos;
         Vec3 camEye, camTarget, camUp{0,1,0};
         if (overrideCam) { camEye=overEye-origin; camTarget=overTarget-origin; camUp=overUp; }
         else if (inMenu) { double a=(double)nowTicks*0.00010; camEye=(world.galaxies[0].center+Vec3{std::sin(a)*1450,420,std::cos(a)*1450})-origin; camTarget=world.galaxies[0].center-origin; }
         else if (world.freeCamera) { Vec3 f{std::sin(world.freeYaw)*std::cos(world.freePitch),std::sin(world.freePitch),-std::cos(world.freeYaw)*std::cos(world.freePitch)}; camEye=world.freeCamPos-origin; camTarget=camEye+f*10; }
         else {
             Vec3 des=Vec3{0.0,3.8,14.0+world.ship.throttle*1.4}*(Yard17::hulls[world.yard.active].camera/14.);
-            world.smoothCamLocal = vec3_lerp(world.smoothCamLocal, des, 1.0 - std::exp(-8.0*frameDt));
+            world.smoothCamLocal = v3_lerp(world.smoothCamLocal, des, 1.0 - std::exp(-8.0*frameDt));
             camEye = world.ship.right()*world.smoothCamLocal.x + world.ship.up()*world.smoothCamLocal.y - world.ship.forward()*world.smoothCamLocal.z;
             camTarget = world.ship.forward()*18.0 + world.ship.up()*0.6;
             camUp = world.ship.up();
         }
         gl_set_lookat(camEye, camTarget, camUp);
-        Vec3 camFwd=vec3_norm(camTarget-camEye), camRight=vec3_norm(vec3_cross(camFwd,camUp)), camTrueUp=vec3_cross(camRight,camFwd);
+        Vec3 camFwd=v3_norm(camTarget-camEye), camRight=v3_norm(v3_cross(camFwd,camUp)), camTrueUp=v3_cross(camRight,camFwd);
 
         // Key light comes from nearest galaxy's star when inside a system
         int viewSystem=world.currentGalaxyIdx;
         for(int i=0;i<int(world.galaxies.size());++i){
-            auto dist=[&](int gi){return vec3_len2(world.galaxies[gi].systemCenter-origin-camEye);};
+            auto dist=[&](int gi){return v3_len2(world.galaxies[gi].systemCenter-origin-camEye);};
             if(dist(i)<dist(viewSystem))viewSystem=i;
         }
         Vec3 starLightPos = world.galaxies[viewSystem].systemCenter;
-        Vec3 activeSunWorld = (vec3_len(origin - starLightPos) < 420.0) ? vec3_norm(starLightPos - origin) : defaultSunDir;
+        Vec3 activeSunWorld = (v3_len(origin - starLightPos) < 420.0) ? v3_norm(starLightPos - origin) : defaultSunDir;
         Vec3 vKey = transform_dir_view(camEye, camTarget, camUp, activeSunWorld);
         Vec3 vFill = transform_dir_view(camEye, camTarget, camUp, -activeSunWorld);
 
-        bool pathSky=!world.yard.open&&(photoMode||(livePath&&!inMenu));
+        bool pathSky=!trade.open&&!world.yard.open&&(photoMode||(livePath&&!inMenu));
         if(pathSky)photo.bridge.resetSky();
         // 1. Deep-Space Skybox & Blackbody Stars
         auto distanceRamp=[](double nearD,double farD,double d){
@@ -2928,7 +3077,7 @@ int main(int argc, char* argv[]) {
         // Preserve actual body positions and radii. Fade out an entire remote
         // system on the same curve rather than popping individual orbits.
         auto systemVisibility=[&](int gi){
-            double dist=vec3_len(world.galaxies[gi].systemCenter-origin-camEye);
+            double dist=v3_len(world.galaxies[gi].systemCenter-origin-camEye);
             return 1.f-distanceRamp(590.,1450.,dist);
         };
         glDisable(GL_DEPTH_TEST); glDepthMask(GL_FALSE);
@@ -2946,7 +3095,7 @@ int main(int argc, char* argv[]) {
         glDepthMask(GL_FALSE); glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         for (const auto& g : world.galaxies) {
             Vec3 gr = g.center - origin;
-            double dg = vec3_len(gr-camEye);
+            double dg = v3_len(gr-camEye);
             float farFade=1.f-distanceRamp(7800.,10800.,dg);
             if(farFade<=0.f)continue;
             float remote=distanceRamp(1.2,4.5,dg/g.radius);
@@ -2958,7 +3107,7 @@ int main(int argc, char* argv[]) {
             for (int i=0;i<cap;++i) {
                 const auto& pt=g.particles[i];
                 Vec3 dp=gr+pt.relPos;
-                float fade=distanceRamp(4900.,48400.,vec3_len2(dp-camEye));
+                float fade=distanceRamp(4900.,48400.,v3_len2(dp-camEye));
                 float opacity=pt.a*fade*stars*(i%13==0?1.f:0.64f);
                 if(pathSky&&!skyControl)photo.bridge.star(dp-camEye,pt.r,pt.g,pt.b,opacity);
                 glColor4f(pt.r,pt.g,pt.b,opacity);
@@ -2973,7 +3122,7 @@ int main(int argc, char* argv[]) {
                     const auto& pt=g.particles[(i*7919)%cap];
                     Vec3 dp=gr+pt.relPos;
                     double size=g.radius*(0.055+0.013*(i%7));
-                    float fade=distanceRamp(1.7,4.0,vec3_len(dp-camEye)/size)*stars;
+                    float fade=distanceRamp(1.7,4.0,v3_len(dp-camEye)/size)*stars;
                     draw_billboard_glow(dp,camRight,camTrueUp,size,pt.r,pt.g,pt.b,0.081f*fade);
                 }
                 if(disc>0.f){
@@ -2994,7 +3143,7 @@ int main(int argc, char* argv[]) {
             for (const auto& b : world.bodies) {
                 if (b.parentIdx < 0) continue;
                 Vec3 par = world.bodies[b.parentIdx].worldPos - origin;
-                if (vec3_len(par) > 1100.0) continue;
+                if (v3_len(par) > 1100.0) continue;
                 glColor4f(0.32f, 0.54f, 0.82f, world.researchMode ? 0.42f : 0.24f);
                 glBegin(GL_LINE_LOOP);
                 for (int i=0;i<72;++i){double a=6.2831853*i/72.0;glVertex3d(par.x+std::cos(a)*b.orbitRadius,par.y,par.z+std::sin(a)*b.orbitRadius);}
@@ -3050,7 +3199,7 @@ int main(int argc, char* argv[]) {
             glDepthMask(GL_FALSE); glBlendFunc(GL_SRC_ALPHA, GL_ONE);
             if (progGlow) {
                 p_glUseProgram(progGlow);
-                float halo=distanceRamp(1.3,3.8,vec3_len(sp-camEye)/b.radius)*visibility;
+                float halo=distanceRamp(1.3,3.8,v3_len(sp-camEye)/b.radius)*visibility;
                 draw_billboard_glow(sp, camRight, camTrueUp, b.radius*2.05, b.starRGB[0], b.starRGB[1], b.starRGB[2], 0.14f*halo);
                 p_glUseProgram(0);
             }
@@ -3064,7 +3213,7 @@ int main(int argc, char* argv[]) {
             float visibility=systemVisibility(b.galaxyIdx);
             if(visibility<=0.f)continue;
             Vec3 starPos = world.galaxies[b.galaxyIdx].systemCenter;
-            Vec3 lStar = transform_dir_view(camEye, camTarget, camUp, vec3_norm(starPos - b.worldPos));
+            Vec3 lStar = transform_dir_view(camEye, camTarget, camUp, v3_norm(starPos - b.worldPos));
             glPushMatrix(); glTranslated(bp.x,bp.y,bp.z); glRotated(world.cosmicTime*b.spinSpeed,0,1,0);
             if (progPlanet) {
                 p_glUseProgram(progPlanet);
@@ -3088,7 +3237,7 @@ int main(int argc, char* argv[]) {
             Vec3 bp = b.worldPos - origin;
             float visibility=systemVisibility(b.galaxyIdx);
             if(visibility<=0.f)continue;
-            Vec3 starDirW = vec3_norm(world.galaxies[b.galaxyIdx].systemCenter - b.worldPos);
+            Vec3 starDirW = v3_norm(world.galaxies[b.galaxyIdx].systemCenter - b.worldPos);
             Vec3 sunLocal = rotate_vec_inv_x(starDirW, 18.0);
             glPushMatrix(); glTranslated(bp.x,bp.y,bp.z); glRotated(18.0, 1.0, 0.0, 0.0);
             if (progRing) {
@@ -3135,7 +3284,7 @@ int main(int argc, char* argv[]) {
                 auto field=[&](const char* name){
                     return loc(program,(std::string(name)+"["+std::to_string(count)+"]").c_str());
                 };
-                p_glUniform3f(field("uCenter"),vec3_dot(pos,camRight),vec3_dot(pos,camTrueUp),-vec3_dot(pos,camFwd));
+                p_glUniform3f(field("uCenter"),v3_dot(pos,camRight),v3_dot(pos,camTrueUp),-v3_dot(pos,camFwd));
                 p_glUniform1f(field("uRadius"),float(b.isStar?-b.radius:b.radius));
                 if(b.isStar)p_glUniform3f(field("uTint"),b.starRGB[0],b.starRGB[1],b.starRGB[2]);
                 else if(b.planetType==0)p_glUniform3f(field("uTint"),.15f,.4f,.77f);
@@ -3170,7 +3319,7 @@ int main(int argc, char* argv[]) {
         auto renderModels=[&](){
             for (const auto& a : world.sysAsteroids) {
                 RayTree::objectKey=100+int(&a-world.sysAsteroids.data());
-                Vec3 p=a.pos-origin; double dc=vec3_len(p-camEye); if(dc>900) continue;
+                Vec3 p=a.pos-origin; double dc=v3_len(p-camEye); if(dc>900) continue;
                 glPushMatrix(); glTranslated(p.x,p.y,p.z); glRotated(a.rotAngle,a.rotAxis.x,a.rotAxis.y,a.rotAxis.z); glScaled(a.radius,a.radius,a.radius);
                 if(dc>85+40*meshQuality && meshAstLod1.loaded) meshAstLod1.draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,0.08f);
                 else meshAst[a.meshType%3].draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,0.10f);
@@ -3178,7 +3327,7 @@ int main(int argc, char* argv[]) {
             }
             for (const auto& b : world.sysBeacons) {
                 RayTree::objectKey=200+b.id;
-                Vec3 p=b.pos-origin; if(vec3_len(p-camEye)>650) continue;
+                Vec3 p=b.pos-origin; if(v3_len(p-camEye)>650) continue;
                 glPushMatrix(); glTranslated(p.x,p.y,p.z); glRotated((double)nowTicks*0.015+b.id*40,0,1,0); glScaled(1.35,1.35,1.35);
                 meshBeacon.draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,0.015f); glPopMatrix();
             }
@@ -3187,10 +3336,10 @@ int main(int argc, char* argv[]) {
                 renderHull17(world.yard.active);
                 glPopMatrix();
             }
-            // Research Station (SQG-OUTPOST-01)
+            // V7 Research Station (SQG-OUTPOST-01)
             {
                 Vec3 stp = world.stationPos - origin;
-                if (vec3_len(stp - camEye) < 1200.0) {
+                if (v3_len(stp - camEye) < 1200.0) {
                     glPushMatrix(); glTranslated(stp.x, stp.y, stp.z); glRotated((double)nowTicks * 0.008, 0, 1, 0);
                     glScaled(1.6, 1.6, 1.6);
                     RayTree::objectKey=2;
@@ -3198,22 +3347,38 @@ int main(int argc, char* argv[]) {
                     glPopMatrix();
                 }
             }
-            // Enemy Ships (INTERCEPTOR + HEAVY_CORVETTE)
+            for(auto& port:world.localPorts18){
+                Vec3 p=port.pos-origin;double range=v3_len(p-camEye);
+                if(range>950.)continue;
+                static constexpr const char* names[]={"trade_hub","trade_post","trade_rig"};
+                glPushMatrix();glTranslated(p.x,p.y,p.z);
+                std::string mesh=names[port.kind];if(range>170.)mesh+="_lod";
+                RayTree::objectKey=7000+port.body;
+                fleet17.at(mesh).draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,.01f);
+                glPopMatrix();
+            }
+            // V7 Enemy Ships (INTERCEPTOR + HEAVY_CORVETTE)
             for (const auto& e : world.enemies) {
                 if (e.destroyed) continue;
                 Vec3 ep = Vec3{e.px, e.py, e.pz} - origin;
-                if (vec3_len(ep - camEye) > 950.0) continue;
+                if (v3_len(ep - camEye) > 950.0) continue;
                 double yaw = std::atan2(-e.fx, -e.fz) * 57.2957795;
                 glPushMatrix(); glTranslated(ep.x, ep.y, ep.z); glRotated(yaw, 0, 1, 0);
                 glRotated(std::asin(std::clamp(e.fy,-1.0,1.0))*57.2957795,1,0,0);
                 RayTree::objectKey=300+int(&e-world.enemies.data());
-                if (e.type == gameplay::EnemyType::HEAVY_CORVETTE) meshEnemyHeavy.draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,0.015f);
+                if(world.pirate18(e)||world.guard19(e)){
+                    int tier=world.pirateTier19(e);
+                    double factor=e.hitRadius/(tier>=3?5.4:3.8);
+                    glScaled(factor,factor,factor);
+                    fleet17.at(world.hull19[tier]).draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,.012f);
+                }
+                else if (e.type == v7::EnemyType::HEAVY_CORVETTE) meshEnemyHeavy.draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,0.015f);
                 else meshEnemyInt.draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,0.014f);
                 glPopMatrix();
             }
             for(auto& m:world.missiles17){
-                Vec3 pos=m.pos-origin,dir=vec3_len2(m.vel)>1.e-9?vec3_norm(m.vel):m.dir;
-                if(vec3_len(pos-camEye)>420.)continue;
+                Vec3 pos=m.pos-origin,dir=v3_len2(m.vel)>1.e-9?v3_norm(m.vel):m.dir;
+                if(v3_len(pos-camEye)>420.)continue;
                 glPushMatrix();glTranslated(pos.x,pos.y,pos.z);
                 glRotated(std::atan2(-dir.x,-dir.z)*57.2957795,0,1,0);
                 glRotated(std::asin(std::clamp(dir.y,-1.,1.))*57.2957795,1,0,0);
@@ -3240,9 +3405,9 @@ int main(int argc, char* argv[]) {
             auto emit=[&](Vec3 p,Vec3 right,Vec3 up,double radius,float red,float green,float blue,float strength){
                 if(!usePath){draw_billboard_glow(p,right,up,radius,red,green,blue,strength);return;}
                 auto delta=p-camEye;
-                photo.bridge.particle({vec3_dot(delta,camRight),vec3_dot(delta,camTrueUp),-vec3_dot(delta,camFwd)},radius,red,green,blue,strength);
+                photo.bridge.particle({v3_dot(delta,camRight),v3_dot(delta,camTrueUp),-v3_dot(delta,camFwd)},radius,red,green,blue,strength);
             };
-            // Glowing Weapon Bolts & Explosions
+            // V7 Glowing Weapon Bolts & Explosions
             if (progGlow||usePath) {
                 if(!usePath){glDepthMask(GL_FALSE);glBlendFunc(GL_SRC_ALPHA,GL_ONE);p_glUseProgram(progGlow);}
                 auto flash=[&](Vec3 pos,double radius,bool shield,float strength){
@@ -3254,20 +3419,20 @@ int main(int argc, char* argv[]) {
                 if(!inMenu && world.shieldHit17>0)
                     flash({},world.ship.radius,world.ship.shield>0,float(world.shieldHit17*2.));
                 for(auto& m:world.missiles17){
-                    Vec3 d=vec3_len2(m.vel)>1.e-9?vec3_norm(m.vel):m.dir;
+                    Vec3 d=v3_len2(m.vel)>1.e-9?v3_norm(m.vel):m.dir;
                     for(int i=0;i<4;i++)emit(m.pos-origin-d*(.63+.31*i),camRight,camTrueUp,
                         .31+.08*i, m.kind?1.f:.18f,m.kind?.46f:.83f,m.kind?.12f:1.f,.9f-.19f*i);
                 }
                 for(const auto& beacon:world.sysBeacons){
                     Vec3 bp=beacon.pos-origin;
-                    if(vec3_len2(bp-camEye)<650*650)
+                    if(v3_len2(bp-camEye)<650*650)
                         emit(bp,camRight,camTrueUp,2.8,0.12f,1.f,beacon.scanned?0.35f:1.f,
                             beacon.scanned?0.18f:float(0.42+0.23*std::sin(world.cosmicTime*4+beacon.id)));
                 }
                 for (const auto& pr : world.projectiles) {
                     if (!pr.active) continue;
                     Vec3 pp = Vec3{pr.px, pr.py, pr.pz} - origin;
-                    Vec3 tail=vec3_norm({pr.vx,pr.vy,pr.vz});
+                    Vec3 tail=v3_norm({pr.vx,pr.vy,pr.vz});
                     for(int i=1;i<=2+world.quality*2;++i){
                         emit(pp-tail*(0.48*i),camRight,camTrueUp,0.72,
                             pr.ownerId<0?(pr.radius>1.5?.92f:.35f):1.f,pr.ownerId<0?(pr.radius>1.5?.42f:.95f):.42f,pr.ownerId<0?1.f:.12f,0.88f-0.12f*i);
@@ -3298,7 +3463,7 @@ int main(int argc, char* argv[]) {
                 float flick = 0.88f + 0.12f * (float)std::sin((double)nowTicks * 0.045);
                 if (world.ship.throttle > 0.04) {
                     float th = (float)world.ship.throttle * flick;
-                    bool overdrive=vec3_len(world.ship.lastThrustAcc)>50.*Yard17::hulls[world.yard.active].accel;
+                    bool overdrive=v3_len(world.ship.lastThrustAcc)>50.*Yard17::hulls[world.yard.active].accel;
                     int h=world.yard.active;
                     static constexpr double nx[]={.62,.77,2.4,3.4},nz[]={3.02,2.1,4.,7.35};
                     auto& mounts=Yard17::slots(h);
@@ -3385,7 +3550,7 @@ int main(int argc, char* argv[]) {
             }
         }
         if(captureShots && shot>=0 && shot<11){
-            auto folder=rootDir/"docs"/(RayTree::enabled?"rays":"raster");
+            auto folder=rootDir/"docs"/(RayTree::enabled?"v14_rays":"v14_raster");
             fs::create_directories(folder);
             if(!save_framebuffer_bmp(folder/(std::string(portraits[shot])+".bmp"),winW,winH)) return 4;
         }
@@ -3412,12 +3577,36 @@ int main(int argc, char* argv[]) {
             glViewport(0,0,winW,winH);
             glDisable(GL_DEPTH_TEST);
         }
+        if(trade.open){
+            float scale=std::min({kUiScales[world.uiScaleIdx]*(testScale>0?testScale:std::max(1.f,SDL_GetWindowDisplayScale(window))),winW/825.f,winH/400.f});
+            auto vp=trade.preview(winW,winH,scale,world.economy,world.yard.active);
+            glEnable(GL_DEPTH_TEST);glDepthMask(GL_TRUE);
+            glClearColor(.012f,.038f,.069f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+            if(vp.model>=0&&vp.model<4&&vp.h>0&&vp.w>0){
+                glViewport(vp.x,winH-vp.y-vp.h,vp.w,vp.h);
+                glMatrixMode(GL_PROJECTION);glLoadIdentity();
+                double aspect=double(vp.w)/vp.h;
+                gl_set_perspective(40.,aspect,.1,80.);
+                glMatrixMode(GL_MODELVIEW);glLoadIdentity();
+                double d=3.3/std::min(1.,aspect);
+                gl_set_lookat({0,d*.5,d*.866},{},{0,1,0});glRotated(nowTicks*.026,0,1,0);
+                p_glUseProgram(progMesh);
+                p_glUniform3f(loc(progMesh,"uKeyDir"),.38f,.46f,.81f);
+                p_glUniform3f(loc(progMesh,"uFillDir"),-.65f,.66f,.4f);
+                p_glUniform1f(loc(progMesh,"uEnd"),0);p_glUniform1f(loc(progMesh,"uCount"),0);
+                meshQuality=1;
+                static constexpr const char* crates[]={"cargo_ore","cargo_tech","cargo_food","cargo_gas"};
+                fleet17.at(crates[vp.model]).draw_shaded(progMesh,uMSpec,uMShin,uMEmis,uMGrn,.004f);
+                p_glUseProgram(0);glViewport(0,0,winW,winH);
+            }
+            glDisable(GL_DEPTH_TEST);
+        }
         glMatrixMode(GL_PROJECTION); glLoadIdentity(); glOrtho(0,(double)winW,(double)winH,0,-1,1);
         glMatrixMode(GL_MODELVIEW); glLoadIdentity();
         auto f1=[](double v){std::ostringstream o;o<<std::fixed<<std::setprecision(1)<<v;return o.str();};
         auto f2=[](double v){std::ostringstream o;o<<std::fixed<<std::setprecision(2)<<v;return o.str();};
 
-        // Modern UI helper: uses anti-aliased Segoe UI atlas, falls back to 5x7 only if unavailable
+        // Modern V9 UI helper: uses anti-aliased Segoe UI atlas, falls back to 5x7 only if unavailable
         float density=testScale>0?testScale:std::max(1.f,SDL_GetWindowDisplayScale(window));
         float uS=std::min({kUiScales[world.uiScaleIdx]*density,winW/825.f,winH/400.f});
         auto drawTxt = [&](float x, float y, float basePx, const std::string& s, float r, float g, float b, float a=1.0f) {
@@ -3437,7 +3626,7 @@ int main(int argc, char* argv[]) {
         auto panelButton=[&](int action,float x,float y,float width,float height){
             panelHits.push_back({{x,y,width,height,0},action});
             bool focus=panelFocus==action;
-            ui::draw_panel(x,y,width,height,.025f,focus?.19f:.082f,focus?.25f:.14f,.97f,
+            ui_v9::draw_panel(x,y,width,height,.025f,focus?.19f:.082f,focus?.25f:.14f,.97f,
                               .23f,.84f,.91f,focus?.97f:.29f);
             if(focus)draw_hud_rect(x,y,3*uS,height,.35f,.97f,.88f,1);
         };
@@ -3446,8 +3635,8 @@ int main(int argc, char* argv[]) {
             drawTxt(x,y,size*std::min(1.f,width/std::max(1.f,len)),value,.71f,.86f,.95f);
         };
         auto drawControls17=[&](){
-                float hw = 520 * uS, hh = (pad17.dev?372:284) * uS, hx = ((float)winW - hw)*0.5f, hy = ((float)winH - hh)*0.5f;
-                ui::draw_panel(hx, hy, hw, hh, 0.018f, 0.034f, 0.060f, 0.92f, 0.34f, 0.76f, 0.98f, 0.95f);
+                float hw = 520 * uS, hh = (pad17.dev?396:310) * uS, hx = ((float)winW - hw)*0.5f, hy = ((float)winH - hh)*0.5f;
+                ui_v9::draw_panel(hx, hy, hw, hh, 0.018f, 0.034f, 0.060f, 0.92f, 0.34f, 0.76f, 0.98f, 0.95f);
                 drawTxt(hx + 22, hy + 18, 20, pad17.rockCandy?"Steuerung   [Aufnahme / Minus / F10]":pad17.nintendo()?"Steuerung   [Minus / F10 schließen]":pad17.dev?"Steuerung   [Back / F10 schließen]":"Steuerung [F10 schließen]", 0.95f, 0.98f, 1.0f);
                 drawTxt(hx + 22, hy + 54*uS, 15, "WASD / Space / Strg  ·  Schub  |  Pfeile / Q / E  ·  Steuerung", 0.84f, 0.92f, 0.98f);
                 drawTxt(hx + 22, hy + 80*uS, 15, "Linke Maus / K  ·  Feuern  |  B  ·  Scannen", 0.84f, 0.92f, 0.98f);
@@ -3457,6 +3646,7 @@ int main(int argc, char* argv[]) {
                 drawTxt(hx+22,hy+184*uS,14,"3 Patrouille   L Ziel   Z Wechsel   U Freigabe   F8 Auto",.8f,.94f,1);
                 drawTxt(hx+22,hy+210*uS,14,"1 Rakete   2 Werfer   5 Musik   Y Werft   8/9 FX   0 Stumm",.8f,.94f,1);
                 drawTxt(hx+22,hy+(pad17.dev?328:236)*uS,14,std::string("F1   Grafikqualität   /   ")+(world.quality==0?"Niedrig":world.quality==1?"Mittel":"Hoch")+"      F2   VSync      F11   Pathtracing",.95f,.84f,.45f);
+                drawTxt(hx+22,hy+(pad17.dev?350:259)*uS,14,"4 Söldner   /   6 Markt   /   7 Fracht   /   B Scan   /   N Reise",.36f,1,.84f);
                 if(pad17.dev){
                     drawTxt(hx+22,hy+236*uS,14,pad17.nintendo()?"Stick L Schub   R Blick   ZL Boost   ZR Laser   L/R Rolle":"Pad   LS Schub   RS Blick   LT Boost   RT Laser   LB/RB Rolle",.4f,1,.84f);
                     drawTxt(hx+22,hy+258*uS,14,pad17.nintendo()?"Y Ziel   X Wechsel   A Lösen   B Rakete   + Pause":"X Ziel   Y Wechsel   B Lösen   A Rakete   Start Pause",.4f,1,.84f);
@@ -3464,7 +3654,11 @@ int main(int argc, char* argv[]) {
                     drawTxt(hx+22,hy+302*uS,14,pad17.nintendo()?"Minus + B Scan   Y Werfer   X Auto   A Menü   Plus Hilfe":"Back + A Scan   X Werfer   Y Auto   B Menü   Start Hilfe",.4f,1,.84f);
                 }
         };
-        if(radio.open){
+        if(board19){
+#include "merc_panel19.hpp"
+        }else if(trade.open){
+            trade.draw(winW,winH,uS,draw_hud_rect,drawTxt,world.economy,world.yard.active,world.ship.credits,uiFont);
+        }else if(radio.open){
             radio.draw(winW,winH,uS,draw_hud_rect,drawTxt);
         }else if(world.yard.open){
             auto text17=[&](float x,float y,float size,const std::string& str,float r,float g,float b){
@@ -3476,7 +3670,7 @@ int main(int argc, char* argv[]) {
         }else if(inMenu){
             uS=std::min({uS,winW/570.f,winH/480.f});
             float x=(winW-530*uS)*.5f,y=(winH-448*uS)*.5f;
-            ui::draw_panel(x,y,530*uS,448*uS,.011f,.027f,.051f,.96f,.32f,.78f,.94f,.84f);
+            ui_v9::draw_panel(x,y,530*uS,448*uS,.011f,.027f,.051f,.96f,.32f,.78f,.94f,.84f);
             x+=25*uS;
             drawTxt(x,y+21*uS,14,"KR RESEARCH LABS     /     OFFLINE     /     " SQG_VERSION,.44f,.86f,.95f);
             drawTxt(x,y+48*uS,31,"SUBQG — GENESIS FLIGHT",.94f,.97f,1);
@@ -3498,7 +3692,7 @@ int main(int argc, char* argv[]) {
             else panelText(x,y+400*uS,480*uS,15,pad17.nintendo()?"[5] Bordradio    /    Minus + linker Stickdruck":"[5] Bordradio    /    Back + linker Stickdruck");
         } else if (world.mapOpen) {
             mapPicks.clear();mapButtons.clear();
-            uS=std::min({uS,winW/870.f,winH/552.f});
+            uS=std::min({uS,winW/870.f,winH/638.f});
             const float edge=16*uS,ipW=305*uS,ipX=winW-ipW-edge;
             const float cx=ipX*.5f,cy=winH*.5f;
             int idx=world.map_index();
@@ -3508,7 +3702,7 @@ int main(int argc, char* argv[]) {
             auto& host=world.galaxies[system?world.mapFocusGalaxy:0];
             Vec3 center=system?host.systemCenter:host.center;
             double extent=system?330.:3600.;
-            if(!system)for(auto& g:world.galaxies)extent=std::max(extent,vec3_len(g.center-center));
+            if(!system)for(auto& g:world.galaxies)extent=std::max(extent,v3_len(g.center-center));
             if(world.mapFollowPlayer)center=world.ship.pos;
             if(world.mapFollowObject)center=t.pos;
             world.mapZoom+=(world.mapZoomGoal-world.mapZoom)*(1-std::exp(-frameDt*12));
@@ -3543,8 +3737,8 @@ int main(int argc, char* argv[]) {
                 if(b.galaxyIdx!=world.mapFocusGalaxy||b.parentIdx<0)continue;
                 auto& par=world.bodies[b.parentIdx];
                 Vec3 radial=b.worldPos-par.worldPos;
-                Vec3 normal=vec3_norm(vec3_cross(radial,b.vel-par.vel));
-                Vec3 tangent=vec3_cross(normal,radial);
+                Vec3 normal=v3_norm(v3_cross(radial,b.vel-par.vel));
+                Vec3 tangent=v3_cross(normal,radial);
                 glColor4f(.3f,.62f,.81f,.32f);glBegin(GL_LINE_LOOP);
                 for(int j=0;j<96;++j){
                     double a=j*6.2831853/96;
@@ -3607,7 +3801,17 @@ int main(int argc, char* argv[]) {
                     for(int i=0;i<48;++i){double a=i*6.2831853/48;glVertex2f(x+(radius+4*uS)*std::cos(a),y+(radius+4*uS)*std::sin(a));}
                     glEnd();
                 }
-                if(system||world.galaxies.size()<14||j==idx||hover)label(x+radius+7*uS,y-8*uS,system?item.name:g.name,j==idx);
+                std::string mark18;
+                if(system&&world.economy.markets.count(item.id)){
+                    mark18="  [P]";
+                    bool start=false,end=false;
+                    for(auto& job:world.economy.jobs)if(job.status==1){
+                        start|=job.origin==item.id;end|=job.target==item.id;
+                    }
+                    if(start)mark18+=" [A]";
+                    if(end)mark18+=" [Z]";
+                }
+                if(system||world.galaxies.size()<14||j==idx||hover)label(x+radius+7*uS,y-8*uS,system?item.name+mark18:g.name,j==idx);
                 mapPicks.push_back({x,y,radius+6*uS,item.id});
             }
             if(visiblePlayer){
@@ -3620,7 +3824,7 @@ int main(int argc, char* argv[]) {
             drawTxt(ipX-137*uS,20*uS,14,"Zoom   "+f1(world.mapZoom)+"x",.44f,.87f,1);
             drawTxt(edge,winH-50*uS,14,"Ziehen / Pfeile    Drehen      Rechts ziehen / WASD    Verschieben",.68f,.81f,.91f);
             drawTxt(edge,winH-28*uS,14,"Rad / +/-    Zoom      Tab    Auswahl      Doppelklick / Enter    Fokus",.68f,.81f,.91f);
-            ui::draw_panel(ipX,64*uS,ipW,winH-80*uS,.016f,.044f,.078f,.98f,.25f,.53f,.68f,.9f);
+            ui_v9::draw_panel(ipX,64*uS,ipW,winH-80*uS,.016f,.044f,.078f,.98f,.25f,.53f,.68f,.9f);
             float left=ipX+edge;
             auto info=[&](float y,std::string value,float size=15){
                 if(uiFont.ready)size*=std::min(1.f,(ipW-edge*2)/std::max(1.f,uiFont.measure_width(value,size*uS)));
@@ -3629,19 +3833,37 @@ int main(int argc, char* argv[]) {
             info(78,t.bodyIdx<0?galaxy.name:t.name,21);
             info(108,t.id+"   /   "+t.type);
             info(132,"Galaxie   "+galaxy.id+"   "+galaxy.name);
-            info(156,"Distanz   "+f1(vec3_len(world.ship.pos-t.pos))+" u");
-            info(180,"Status   "+(t.bodyIdx<0?galaxy.status:t.status));
+            info(156,"Distanz   "+f1(v3_len(world.ship.pos-t.pos))+" u   /   "+(world.rank19()<world.gate19(t.galaxyIdx)?"Erst ":"Ab ")+world.ranks19[world.gate19(t.galaxyIdx)]);
+            info(180,"Status   "+(t.bodyIdx<0?galaxy.status:world.economy.markets.count(t.id)?std::string("PLANETERA   /   Registriert"):world.visited18.count(t.id)?std::string("Entdeckt"):std::string("Kartiert")));
             info(204,(galaxy.originTag=="STARTZUSTAND"?std::string("[D]  Startzustand"):std::string("[C/D]  Entstanden bei ")+f1(galaxy.bornAtTime))+
                      (galaxy.particles.empty()?"  /  Nachladen":"  /  Aktiv"));
             std::string scan=t.bodyIdx<0?"Kein Scan":world.has_scanned(t.id)?"Gescannt":"Ungescannt";
             for(const auto& mission:world.missions)if(mission.targetId==t.id)
-                scan+="   /   "+mission.id+(mission.status==gameplay::MissionStatus::COMPLETED?" erledigt":" offen");
+                scan+="   /   "+mission.id+(mission.status==v7::MissionStatus::COMPLETED?" erledigt":" offen");
             info(228,scan);
             info(252,"Flugziel   "+world.navTargets[world.selectedTarget].name);
+            if(auto it=world.economy.markets.find(t.id);it!=world.economy.markets.end()){
+                const auto& market=it->second;
+                info(276,std::string("[P] ")+Planetera::stationName(market.station)+"    /    Risiko "+std::to_string(world.chance18(t.id))+" %",14);
+                int good=0;
+                for(int a=1;a<Planetera::N;a++)if(market.need[a]-market.stock[a]>market.need[good]-market.stock[good])good=a;
+                info(299,std::string(Planetera::goods[good].name)+"   Verkauf "+std::to_string(market.bid[good])+" CR   /   Takt "+std::to_string(market.last),14);
+                std::string jobs;
+                for(const auto& j:world.economy.jobs)if(j.status==1&&(j.target==t.id||j.origin==t.id))
+                    jobs+=(j.target==t.id?"Ziel #":"Start #")+std::to_string(j.id)+"  ";
+                info(323,jobs.empty()?"N   Terminal anfliegen   /   6   Handel":jobs,14);
+            }else if(t.bodyIdx>=0)info(276,world.bodies[t.bodyIdx].isStar?"Stern   /   Kein Markt":"Erst anfliegen und mit B scannen",14);
+            else {
+                int count=0,tasks=0;
+                for(auto& [id,m]:world.economy.markets)if(m.galaxy==galaxy.id){++count;
+                    for(auto& j:world.economy.jobs)if(j.status==1&&j.target==id)++tasks;
+                }
+                info(276,"Planetera   "+std::to_string(count)+" Häfen   /   "+std::to_string(tasks)+" Lieferziele",14);
+            }
             auto button=[&](float x,float y,float width,SDL_Keycode key,std::string caption,bool active=true){
                 MapButton btn{x,y,width,34*uS,key};
                 bool hot=active&&btn.contains(mapMouseX,mapMouseY);
-                ui::draw_panel(x,y,width,btn.h,.04f,hot?.32f:.14f,hot?.4f:.2f,.96f,.27f,.84f,.92f,active?.8f:.22f);
+                ui_v9::draw_panel(x,y,width,btn.h,.04f,hot?.32f:.14f,hot?.4f:.2f,.96f,.27f,.84f,.92f,active?.8f:.22f);
                 drawTxt(x+10*uS,y+8*uS,14,caption,.83f,.96f,1,active?1.f:.46f);
                 if(active)mapButtons.push_back(btn);
             };
@@ -3655,14 +3877,14 @@ int main(int argc, char* argv[]) {
         } else if (world.missionOpen) {
             uS=std::min({uS,winW/914.f,winH/526.f});
             float x=(winW-880*uS)*.5f,y=(winH-496*uS)*.5f;
-            ui::draw_panel(x,y,880*uS,496*uS,.011f,.027f,.051f,.97f,.28f,.8f,.86f,.9f);
+            ui_v9::draw_panel(x,y,880*uS,496*uS,.011f,.027f,.051f,.97f,.28f,.8f,.86f,.9f);
             x+=22*uS;
             auto& kit=world.ship.upgrades;
             drawTxt(x,y+17*uS,22,"SQG-OUTPOST-01",.95f,.98f,1);
             drawTxt(x+698*uS,y+19*uS,19,std::to_string(world.ship.credits)+" CR",1,.84f,.47f);
             auto gauge=[&](float left,std::string title,double value,double maximum,float g,float b){
                 panelText(left,y+53*uS,136*uS,16,title+"   "+std::to_string((int)value)+"/"+std::to_string((int)maximum));
-                ui::draw_bar(left+140*uS,y+57*uS,205*uS,10*uS,(float)(value/maximum),.32f,g,b);
+                ui_v9::draw_bar(left+140*uS,y+57*uS,205*uS,10*uS,(float)(value/maximum),.32f,g,b);
             };
             gauge(x,"Hülle",world.ship.hull,kit.max_hull(),.88f,.62f);
             gauge(x+468*uS,"Schild",world.ship.shield,kit.max_shield(),.74f,1);
@@ -3674,7 +3896,7 @@ int main(int argc, char* argv[]) {
                 float top=y+(121+70*i)*uS;
                 panelButton(Mission+i,x,top,519*uS,63*uS);
                 panelText(x+12*uS,top+8*uS,285*uS,16,m.title);
-                std::string action=m.status==gameplay::MissionStatus::COMPLETED?"Erledigt":m.status==gameplay::MissionStatus::ACTIVE?
+                std::string action=m.status==v7::MissionStatus::COMPLETED?"Erledigt":m.status==v7::MissionStatus::ACTIVE?
                     "Aktiv  "+std::to_string(m.progress)+"/"+std::to_string(m.goal):"Annehmen";
                 drawTxt(x+306*uS,top+8*uS,15,action,.38f,.94f,.78f);
                 drawTxt(x+435*uS,top+8*uS,15,std::to_string(m.rewardCredits)+" CR",1,.84f,.47f);
@@ -3695,23 +3917,23 @@ int main(int argc, char* argv[]) {
             panelButton(ResumeFlight,right,y+423*uS,301*uS,48*uS);
             drawTxt(right+13*uS,y+436*uS,17,"[H / Esc]   Zurück zum Flug",.84f,.96f,1);
         } else {
-            // MODERN CLEAN COCKPIT HUD (zero permanent tiny key spam at bottom!)
+            // V9 MODERN CLEAN COCKPIT HUD (zero permanent tiny key spam at bottom!)
             const auto& nt = world.navTargets[world.selectedTarget];
-            double distNT = vec3_len(world.ship.pos - nt.pos);
+            double distNT = v3_len(world.ship.pos - nt.pos);
 
             // Top-Left: Compact Ship Status Panel with Hull & Shield Bars
             float lw = 290 * uS, lh = 128 * uS;
-            ui::draw_panel(16, 16, lw, lh, 0.016f, 0.030f, 0.056f, 0.76f, 0.30f, 0.76f, 0.98f, 0.88f);
+            ui_v9::draw_panel(16, 16, lw, lh, 0.016f, 0.030f, 0.056f, 0.76f, 0.30f, 0.76f, 0.98f, 0.88f);
             drawTxt(28, 25, 13, "Hülle", 0.78f, 0.94f, 0.84f);
-            ui::draw_bar(86*uS, 28*uS, lw - 102*uS, 12*uS, (float)(world.ship.hull / world.ship.upgrades.max_hull()), 0.28f, 0.88f, 0.62f);
+            ui_v9::draw_bar(86*uS, 28*uS, lw - 102*uS, 12*uS, (float)(world.ship.hull / world.ship.upgrades.max_hull()), 0.28f, 0.88f, 0.62f);
             drawTxt(28, 46*uS, 13, "Schild", 0.68f, 0.86f, 1.0f);
-            ui::draw_bar(86*uS, 49*uS, lw - 102*uS, 12*uS, (float)(world.ship.shield / world.ship.upgrades.max_shield()), 0.30f, 0.72f, 1.0f);
-            drawTxt(28, 72*uS, 15, f1(vec3_len(world.ship.vel)) + " u/s   ·   Schub " + std::to_string((int)(world.ship.throttle*100)) + "%", 0.94f, 0.97f, 1.0f);
+            ui_v9::draw_bar(86*uS, 49*uS, lw - 102*uS, 12*uS, (float)(world.ship.shield / world.ship.upgrades.max_shield()), 0.30f, 0.72f, 1.0f);
+            drawTxt(28, 72*uS, 15, f1(v3_len(world.ship.vel)) + " u/s   ·   Schub " + std::to_string((int)(world.ship.throttle*100)) + "%", 0.94f, 0.97f, 1.0f);
             drawTxt(28, 96*uS, 14, std::to_string(world.ship.credits) + " CR   ·   Scans " + std::to_string(world.scanLog.size()) + "   ·   Kills " + std::to_string(world.enemiesKilled), 0.96f, 0.84f, 0.42f);
 
             // Top-Right: Target & Simulation Status Panel
             float rw = 300 * uS, rx = (float)winW - rw - 16, rh = world.researchMode ? 213*uS : 102*uS;
-            ui::draw_panel(rx, 16, rw, rh, 0.016f, 0.030f, 0.056f, 0.76f, 0.96f, 0.78f, 0.36f, 0.88f);
+            ui_v9::draw_panel(rx, 16, rw, rh, 0.016f, 0.030f, 0.056f, 0.76f, 0.96f, 0.78f, 0.36f, 0.88f);
             drawTxt(rx + 14, 24, 15, nt.name, 0.98f, 0.88f, 0.44f);
             drawTxt(rx + 14, 46*uS, 14, f1(distNT) + " u  ·  " + (world.researchMode ? "Forschung [V]" : "Flug [V]"), 0.84f, 0.92f, 0.98f);
             drawTxt(rx + 14, 70*uS, 13, "FPS " + std::string(world.fps<0.0?"--":std::to_string((int)world.fps)) + "  ·  " + world.activeGravModel, 0.72f, 0.88f, 0.80f);
@@ -3719,7 +3941,7 @@ int main(int argc, char* argv[]) {
                 drawTxt(rx + 14, 92*uS, 13, "Kosm-Zeit: " + f1(world.cosmicTime) + " (" + f2(world.effectiveCosmicScale) + "×)", 0.78f, 0.88f, 1.0f);
                 panelText(rx+14,113*uS,rw-28,13,"[A]  SubQG-Port · ein globaler Graph");
                 panelText(rx+14,133*uS,rw-28,13,"[B]  Graphenergie  "+f2(world.subqg.total_energy()));
-                panelText(rx+14,153*uS,rw-28,13,"[C]  Gravitation  "+f2(vec3_len(world.ship.lastGravAcc))+" u/s²");
+                panelText(rx+14,153*uS,rw-28,13,"[C]  Gravitation  "+f2(v3_len(world.ship.lastGravAcc))+" u/s²");
                 panelText(rx+14,173*uS,rw-28,13,"[D]  Galaxien  "+std::to_string(world.galaxies.size())+"  /  "+std::to_string(world.emergedCount)+" neu");
                 panelText(rx+14,193*uS,rw-28,13,"[E]  Sternplasma und Partikel als Grafik");
             }
@@ -3729,9 +3951,9 @@ int main(int argc, char* argv[]) {
             // Center Scan Bar (only shown while actively scanning)
             if (world.scanProgress > 0.01) {
                 float bw = 260 * uS, bx = ((float)winW - bw) * 0.5f, by = (float)winH - 86 * uS;
-                ui::draw_panel(bx - 12, by - 24*uS, bw + 24, 52*uS, 0.016f, 0.032f, 0.056f, 0.82f, 0.30f, 0.94f, 0.78f, 0.9f);
+                ui_v9::draw_panel(bx - 12, by - 24*uS, bw + 24, 52*uS, 0.016f, 0.032f, 0.056f, 0.82f, 0.30f, 0.94f, 0.78f, 0.9f);
                 drawTxt(bx, by - 18*uS, 14, "Planetenscan " + std::to_string((int)(world.scanProgress*100)) + "%", 0.45f, 0.98f, 0.84f);
-                ui::draw_bar(bx, by + 6*uS, bw, 12*uS, (float)world.scanProgress, 0.30f, 0.94f, 0.78f);
+                ui_v9::draw_bar(bx, by + 6*uS, bw, 12*uS, (float)world.scanProgress, 0.30f, 0.94f, 0.78f);
             }
 
             if (world.hitMarker.timer > 0.0) {
@@ -3742,7 +3964,26 @@ int main(int argc, char* argv[]) {
             if (world.showHelp) drawControls17();
             else {
                 draw_hud_rect(0,winH-31*uS,winW,31*uS,.008f,.019f,.04f,.86f);
-                drawTxt(16, (float)winH - 28*uS, 12, pad17.rockCandy?"[Aufnahme / Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.nintendo()?"[Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.dev?"[Back] Hilfe   [5] Musik    [X] Ziel    [A] Rakete    [RT] Laser    [Kreuz links] Werft":"[F10] Hilfe   [5] Musik   [M] Karte   [H] Aufträge   [Y] Werft   [3] Patrouille   [F7] Foto   [F11] Licht", 0.62f, 0.72f, 0.84f, 0.78f);
+                drawTxt(16, (float)winH - 28*uS, 12, pad17.rockCandy?"[Minus + R] Söldner   [Aufnahme / Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.nintendo()?"[Minus + R] Söldner   [Minus] Hilfe   [5] Musik    [Y] Ziel    [B] Rakete    [ZR] Laser    [Kreuz links] Werft":pad17.dev?"[Back + RB] Söldner   [Back] Hilfe   [5] Musik    [X] Ziel    [A] Rakete    [RT] Laser    [Kreuz links] Werft":"[F10] Hilfe   [5] Musik   [M] Karte   [H] Aufträge   [Y] Werft   [3] Patrouille   [F7] Foto   [F11] Licht", 0.62f, 0.72f, 0.84f, 0.78f);
+            }
+            if(!world.showHelp){
+                auto id=world.near18(175);
+                float y=world.researchMode?247*uS:139*uS;
+                std::string line="[7] Fracht   "+std::to_string(world.economy.used(world.yard.active))+" / "+std::to_string(Planetera::capacity[world.yard.active]);
+                auto to=world.navTargets[world.selectedTarget].id;
+                if(world.raid18)line=(world.career.hunt>=0?std::string(world.calls19[world.opponent19()]):std::string("PIRAT"))+"   /   "+f1(v3_len(world.ship.pos-world.enemyPos17(world.enemies.back())))+" u   /   Flucht ab 200 u";
+                else if(world.economy.markets.count(to))line+="    Risiko "+std::to_string(world.chance18(to))+" %";
+                std::string hint="B   Planet scannen    /    M   Karte";
+                if(world.raid18)hint="L   Erfassen     K   Laser     1   Rakete";
+                else if(world.rank19()<world.gate19(nt.galaxyIdx))hint=std::string("Gesperrt   /   Erreiche erst ")+world.ranks19[world.gate19(nt.galaxyIdx)];
+                else if(!id.empty()){
+                    auto i=world.body18(id);auto d=v3_len(world.ship.pos-world.portPos18(i));
+                    hint="[6] "+std::string(d<=48?"Markt":"Anflug")+"   "+world.bodies[i].name+"   "+f1(d)+" / 48 u";
+                }else if(world.economy.markets.count(to))hint="[N]   Handelsstation anfliegen";
+                draw_hud_rect(rx,y,rw,77*uS,.016f,.042f,.068f,.91f);
+                panelText(rx+12*uS,y+5*uS,rw-24*uS,14,line);
+                panelText(rx+12*uS,y+28*uS,rw-24*uS,14,hint);
+                panelText(rx+12*uS,y+51*uS,rw-24*uS,14,std::string("[4] Söldner   /   ")+world.ranks19[world.rank19()]+"   /   "+std::to_string(world.career.rep)+" Ruf");
             }
             const auto alerts=FlightAlert::read(world);
             if(warningPrevious&&!alerts.count())clearUntil=nowTicks+1600;
@@ -3775,37 +4016,41 @@ int main(int argc, char* argv[]) {
         glEnable(GL_DEPTH_TEST);
 
         if (captureShots) {
-            fs::path sd = rootDir / "docs" / "screenshots";
-            if (totalFrames==4)  { world.mapOpen=false; world.missionOpen=false; world.researchMode=false; world.uiScaleIdx=1; save_framebuffer_bmp(sd/"01_flight_hud.bmp", winW, winH); }
-            if (totalFrames==6)  { world.mapOpen=false; world.missionOpen=true;  world.uiScaleIdx=1; save_framebuffer_bmp(sd/"02_station_menu.bmp", winW, winH); }
+            fs::path sd = rootDir / "docs" / "screenshots_v14";
+            if (totalFrames==4)  { world.mapOpen=false; world.missionOpen=false; world.researchMode=false; world.uiScaleIdx=1; save_framebuffer_bmp(sd/"01_flight_hud_v9.bmp", winW, winH); }
+            if (totalFrames==6)  { world.mapOpen=false; world.missionOpen=true;  world.uiScaleIdx=1; save_framebuffer_bmp(sd/"02_station_menu_v9.bmp", winW, winH); }
             if (totalFrames==8)  { world.missionOpen=false; world.mapOpen=true;  world.mapLevel=0; world.uiScaleIdx=1; save_framebuffer_bmp(sd/"03_map_3d_universe.bmp", winW, winH); }
             if (totalFrames==10) { world.missionOpen=false; world.mapOpen=true;  world.mapLevel=2; world.mapFocusGalaxy=0; save_framebuffer_bmp(sd/"04_map_3d_system.bmp", winW, winH); }
-            if (totalFrames==12) { world.mapOpen=false; world.researchMode=true; world.uiScaleIdx=1; save_framebuffer_bmp(sd/"05_research_mode.bmp", winW, winH); }
+            if (totalFrames==12) { world.mapOpen=false; world.researchMode=true; world.uiScaleIdx=1; save_framebuffer_bmp(sd/"05_research_mode_v9.bmp", winW, winH); }
             if (totalFrames==14) { save_framebuffer_bmp(sd/"06_hud_scale_150.bmp", winW, winH); std::cout<< "Captured 6 " SQG_VERSION " screenshots to "<<sd.string()<<"\n"; running=false; }
         }
         if (p_glUseProgram) p_glUseProgram(0);
         glDepthMask(GL_TRUE);
         probe.mark(6);
         if(snapshot17){
-            auto f=rootDir/"photos"/("flight17_"+std::to_string(SDL_GetTicksNS())+".bmp");
+            auto f=rootDir/"photos"/("flight19_"+std::to_string(SDL_GetTicksNS())+".bmp");
             snapshot17=false;save_framebuffer_bmp(f,winW,winH);
         }
         if(fleetReview|| (routeVideo&&routeTest&&totalFrames<=108)||review||clip){
-            auto dest=rootDir/"docs"/(fleetReview?"fleet17":flyby?"flyby":sweep?"light":review?"review":clip?"clip":"route");
+            auto dest=rootDir/"docs"/(korsarReview?"korsar19":fleetReview?"fleet17":flyby?"flyby16":sweep?"light15":review?"review14":clip?"clip14":"route14");
             if(!save_framebuffer_bmp(dest/(std::to_string(totalFrames)+".bmp"),winW,winH))return 18;
         }
         if (p_glFlush) p_glFlush();
         SDL_GL_SwapWindow(window);
         if (smokeTest && totalFrames>=12) running=false;
         if(profile&&totalFrames>=180)running=false;
-        if(fleetReview&&totalFrames>=16)running=false;
+        if(fleetReview&&totalFrames>=(korsarReview?10:16))running=false;
         if(review&&totalFrames>=12)running=false;
         if(sweep&&totalFrames>=120&&usePath){
             std::cout<<"SWEEP history="<<photo.age<<" DXR="<<photo.bridge.frames<<"\n";
             if(photo.age<30)return 21;
         }
         if(clip&&totalFrames>=120)running=false;
+        if(marketBench&&benchElapsed>12&&!world.journeys18){
+            if(world.interdict18(world.body18("PL-02-2"),2))world.journeys18++;
+        }
         if (benchmark && benchElapsed>=(tour?60.0:30.0)) {
+            if(marketBench)std::cout<<"Markets "<<world.economy.markets.size()<<" ticks "<<world.economy.tick<<" encounters "<<world.journeys18<<"\n";
             int interval=-9;SDL_GL_GetSwapInterval(&interval);
             std::sort(timings.begin(),timings.end());
             std::cout<<"SWAP_INTERVAL="<<interval<<" p95_ms="<<timings[timings.size()*95/100]<<"\n";

@@ -1,11 +1,11 @@
 {
     // Isolate weapons from enemy AI, orbit drift and unrelated encounters.
-    Universe duel;
+    UniverseV4 duel;
     duel.gravityEnabled=false;
     duel.ship.pos={};duel.ship.vel={};duel.ship.orient={};
     duel.stationPos={500,500,500};duel.selectedTarget=3;
     auto opponent=[](const char* id,double x,double z){
-        gameplay::EnemyShip e;e.id=e.name=id;e.px=x;e.py=0;e.pz=z;
+        v7::EnemyShip e;e.id=e.name=id;e.px=x;e.py=0;e.pz=z;
         e.shield=0;e.hull=e.maxHull=100;return e;
     };
     auto reset=[&](){
@@ -44,7 +44,7 @@
             Vec3 start=duel.ship.pos+q_rotate(duel.ship.orient,Yard17::slots(0)[0].muzzle);
             if(!duel.fire_player_weapon()||duel.fire_player_weapon()){valid=false;continue;}
             auto& bolt=duel.projectiles.front();
-            valid=valid&&vec3_len(start-Vec3{bolt.px,bolt.py,bolt.pz})<1e-8&&duel.ship.energy==(laser?90:96);
+            valid=valid&&v3_len(start-Vec3{bolt.px,bolt.py,bolt.pz})<1e-8&&duel.ship.energy==(laser?90:96);
             for(int i=0;i<hz;i++)duel.step_ordnance17(1./hz);
             valid=valid&&duel.enemies[0].hull==(laser?48:78);
         }
@@ -56,7 +56,7 @@
     bool launch=duel.launch17()&&duel.missiles17.size()==1;
     if(launch){
         auto m=duel.missiles17.front();
-        launch=vec3_len(m.pos-duel.muzzle17(duel.rackSlot17()))<1e-8&&vec3_len(m.vel-Vec3{5,0,-95})<1e-8;
+        launch=v3_len(m.pos-duel.muzzle17(duel.rackSlot17()))<1e-8&&v3_len(m.vel-Vec3{5,0,-95})<1e-8;
         duel.enemies.front().destroyed=true;duel.step_ordnance17(.05);
         launch=launch&&!duel.missiles17.empty()&&duel.missiles17.front().target.empty()&&!duel.target17();
         for(int t=0;t<240;t++)duel.step_ordnance17(1./60);
@@ -99,7 +99,7 @@
     check("V17_RackSelect",selected&&duel.launch17()&&titan.ammo[1]==0&&titan.ammo[0]==4,"empty rack swap lock type");
     // All four classes against real AI in a controlled empty arena.
     for(int h=0;h<4;h++){
-        Universe arena;
+        UniverseV4 arena;
         arena.populate(42,0);
         auto enemy=arena.enemies[h>=2?2:0];
         enemy.px=enemy.py=0.;enemy.pz=-62.;
@@ -114,7 +114,7 @@
         for(int tick=0;tick<600&&!arena.enemies.front().destroyed;tick++){
             if(tick>29&&!rocket)rocket=arena.launch17();
             if(tick==0||tick>=60)laser=arena.fire_player_weapon()||laser;
-            arena.step_combat(1./60);
+            arena.step_v7_combat(1./60);
             shield|=arena.shieldHit17>0;
         }
         check(std::string("V17_Duel_")+Yard17::hulls[h].id,

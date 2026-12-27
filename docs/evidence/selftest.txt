@@ -1,0 +1,68 @@
+=== SUBQG GENESIS FLIGHT V6 PHYSICS & UNIVERSE SELF-TEST ===
+[PASS] Initial_3_Distinct_Galaxies | count=3 types=SPIRAL,RING_STARBURST,DWARF_IRREGULAR
+[PASS] SubQG_Parity | giant=178 edges=328 dim=1.558334
+[PASS] V6_Emergence_NoOrbitReset | oldBodies=14 newBodies=6 maxPosDrift=0.000000 maxVelDrift=0.000000
+[PASS] V6_UnifiedField_Deterministic_And_SystemSubQG | model=KEPLER+SUBQG-3D-RESIDUAL |accBase|=3.049465 |accSubQG|=0.000963
+[PASS] V6_SubQG_StateMutation_Response | dAccSubQG=0.006791
+[PASS] V61_SmoothBoundary_Transition | d319.9=0.071982 d400=0.135390 d480.1=0.139432 maxVecStep2u=0.003984 jIn=0.000086 jOut=0.000381 optBSpike=2.315743 midSaveErr=0.000000
+[PASS] V6_Timestep_Convergence | TERRAN-I dt0.05_vs_0.025_err=0.000013
+[PASS] Runtime_Galaxy_Emergence | galaxies=4 emerged=GENESIS-SQG-04 bornAtT=16.000000
+[PASS] Bronze_Gate | GAL-04
+[PASS] MultiGalaxy_Travel_RoundTrip | atG2=1 atG4=1 atG1=1
+[PASS] SaveLoad_V6_WithEmergence_And_Verlet | saved=1 loaded=1 galCount=4 planetPosErr=0.000000
+[PASS] V6_SubQG_Planetary_AB_Control | TERRAN-I 300x0.05s: dPos=0.146623 dVel=0.020970 |accBase|=0.318195 |accSubQG|=0.001116
+[PASS] V7_BlenderAssets_Load | spaceship.obj:8944t asteroid_a.obj:5120t asteroid_b.obj:5120t asteroid_c.obj:5120t asteroid_lod1.obj:320t beacon.obj:1556t enemy_interceptor.obj:7912t enemy_heavy.obj:11468t research_station.obj:7240t
+[PASS] V7_Unlimited_Sectors_Beyond_8 | discovered=16 reLookup=SEC(7,0,0)
+[PASS] V7_Swept_Projectile_CCD | hit=1 missOk=1
+[PASS] V7_Full_Vertical_Slice | scan=1 crAfterM1=430 upg=1 kill=1 persist=1
+[PASS] V7_GravModel_AB_Toggle | blend=0.135729 emergent=0.055958
+[PASS] V8_MultiStage_Galaxy_Evolution | stage=ENTWICKELTE_GALAXIE I=286.582691
+[PASS] V8_MultiStage_Star_Evolution | stage=AKTIVER_STERN lum=1.000000
+[PASS] V8_MultiStage_Planet_Evolution | stage=AKTIVER_PLANET R=10.100000
+[PASS] V8_SubQG_Causality_AB_Control | activeEvents=9 neutralizedEvents=0
+[PASS] V8_Large_Universe_Negative_Far_Coords | count=26 neg=SEC(-120,5,340) clamped=SEC(32767,0,-32767)
+[PASS] V8_SaveLoad_NoDuplicate_Events | events=9 nextId=10
+[PASS] V10_Damage_Respawn | shield hull station
+[PASS] V10_Pool_ID | unique=53
+[PASS] V10_ColdTravel | GAL-012
+[PASS] V10_Boost | 20.027133 / 55.936823
+[PASS] V14_Assist_Damping | 12.000000 -> 11.772190
+[PASS] V14_AI_Response | patrol pursuit attack retreat
+[PASS] V14_Alerts | collision hull star gravity shield clear
+YARD17 PASS confirmation
+YARD17 PASS cancel
+YARD17 PASS single debit / inventory
+YARD17 PASS compatibility / insufficient credits
+YARD17 PASS fit
+YARD17 PASS replace / remove
+YARD17 PASS shield variants
+YARD17 PASS repair once
+YARD17 PASS heavy / seeker / ammo
+YARD17 PASS lynx
+YARD17 PASS fighter no shield socket
+YARD17 PASS magazine cap
+YARD17 PASS atlas
+YARD17 PASS magazine cap
+YARD17 PASS orion
+YARD17 PASS magazine cap
+YARD17 PASS round trip / return
+YARD17 PASS reject unknown ID / corruption
+[PASS] V17_Shipyard | inventory and hangar
+[PASS] V17_NoTarget | empty sector
+[PASS] V17_TargetIDs | best cycle reorder unlock navigation
+[PASS] V17_AutoTarget | destroyed weapon range sensor range
+[PASS] V17_Cover | station blocks laser and sensor
+[PASS] V17_Pulse | muzzle damage cooldown 30/60/144
+[PASS] V17_Ion | muzzle damage cooldown 30/60/144
+[PASS] V17_Miss | off axis
+[PASS] V17_ShotLost | origin velocity target destroyed expiry
+[PASS] V17_Photon | turn rate impact ammo
+[PASS] V17_Seeker | turn rate impact ammo
+[PASS] V17_MissileCCD | cap 8 + swept impact
+[PASS] V17_MissileCover | intervening station
+[PASS] V17_RackSelect | empty rack swap lock type
+[PASS] V17_Duel_arc | EN-RAID-01 laser=1 missile=1 shield=1 enemyHull=0.000000
+[PASS] V17_Duel_lynx | EN-RAID-01 laser=1 missile=1 shield=1 enemyHull=0.000000
+[PASS] V17_Duel_atlas | EN-HEAVY-01 laser=1 missile=1 shield=1 enemyHull=0.000000
+[PASS] V17_Duel_orion | EN-HEAVY-01 laser=1 missile=1 shield=1 enemyHull=0.000000
+SELF_TEST_RESULT: ALL_PASS (failures=0)

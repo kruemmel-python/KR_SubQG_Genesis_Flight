@@ -1,0 +1,607 @@
+[
+  {
+    "tool": "new_scene",
+    "params": {},
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": []
+    }
+  },
+  {
+    "tool": "create_mesh",
+    "params": {
+      "kind": "custom",
+      "name": "Blade",
+      "vertices": [
+        [
+          0.48,
+          -1.34,
+          -0.17
+        ],
+        [
+          0.48,
+          0.5,
+          -0.17
+        ],
+        [
+          0.48,
+          0.5,
+          0.21
+        ],
+        [
+          0.48,
+          -1.34,
+          0.21
+        ],
+        [
+          1.38,
+          -0.77,
+          0.009999999999999981
+        ],
+        [
+          1.38,
+          0.5900000000000001,
+          0.009999999999999981
+        ],
+        [
+          1.38,
+          0.5900000000000001,
+          0.29000000000000004
+        ],
+        [
+          1.38,
+          -0.77,
+          0.29000000000000004
+        ],
+        [
+          2.65,
+          0.45,
+          0.25
+        ],
+        [
+          2.65,
+          1.09,
+          0.25
+        ],
+        [
+          2.65,
+          1.09,
+          0.41000000000000003
+        ],
+        [
+          2.65,
+          0.45,
+          0.41000000000000003
+        ],
+        [
+          3.1,
+          1.52,
+          0.475
+        ],
+        [
+          3.1,
+          1.6400000000000001,
+          0.475
+        ],
+        [
+          3.1,
+          1.6400000000000001,
+          0.545
+        ],
+        [
+          3.1,
+          1.52,
+          0.545
+        ]
+      ],
+      "faces": [
+        [
+          3,
+          2,
+          1,
+          0
+        ],
+        [
+          12,
+          13,
+          14,
+          15
+        ],
+        [
+          0,
+          1,
+          5,
+          4
+        ],
+        [
+          1,
+          2,
+          6,
+          5
+        ],
+        [
+          2,
+          3,
+          7,
+          6
+        ],
+        [
+          3,
+          0,
+          4,
+          7
+        ],
+        [
+          4,
+          5,
+          9,
+          8
+        ],
+        [
+          5,
+          6,
+          10,
+          9
+        ],
+        [
+          6,
+          7,
+          11,
+          10
+        ],
+        [
+          7,
+          4,
+          8,
+          11
+        ],
+        [
+          8,
+          9,
+          13,
+          12
+        ],
+        [
+          9,
+          10,
+          14,
+          13
+        ],
+        [
+          10,
+          11,
+          15,
+          14
+        ],
+        [
+          11,
+          8,
+          12,
+          15
+        ]
+      ]
+    },
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": [
+        {
+          "name": "Blade",
+          "type": "MESH",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.619999885559082,
+            2.9800000190734863,
+            0.7150000333786011
+          ],
+          "vertices": 16,
+          "faces": 14,
+          "materials": []
+        }
+      ]
+    }
+  },
+  {
+    "tool": "inspect_scene",
+    "params": {},
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": [
+        {
+          "name": "Blade",
+          "type": "MESH",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.619999885559082,
+            2.9800000190734863,
+            0.7150000333786011
+          ],
+          "vertices": 16,
+          "faces": 14,
+          "materials": []
+        }
+      ]
+    }
+  },
+  {
+    "tool": "mesh_modifier",
+    "params": {
+      "object": "Blade",
+      "kind": "BEVEL",
+      "amount": 0.016,
+      "apply": true
+    },
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": [
+        {
+          "name": "Blade",
+          "type": "MESH",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.619999885559082,
+            2.9646058082580566,
+            0.7074134349822998
+          ],
+          "vertices": 112,
+          "faces": 113,
+          "materials": []
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_material",
+    "params": {
+      "object": "Blade",
+      "name": "Aubergine",
+      "color": [
+        0.185,
+        0.033,
+        0.15,
+        1
+      ],
+      "metallic": 0.62,
+      "roughness": 0.38
+    },
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": [
+        {
+          "name": "Blade",
+          "type": "MESH",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.619999885559082,
+            2.9646058082580566,
+            0.7074134349822998
+          ],
+          "vertices": 112,
+          "faces": 113,
+          "materials": [
+            "Aubergine"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "setup_scene",
+    "params": {},
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": [
+        {
+          "name": "Blade",
+          "type": "MESH",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.619999885559082,
+            2.9646058082580566,
+            0.7074134349822998
+          ],
+          "vertices": 112,
+          "faces": 113,
+          "materials": [
+            "Aubergine"
+          ]
+        },
+        {
+          "name": "KR_Camera",
+          "type": "CAMERA",
+          "location": [
+            6.954573154449463,
+            -5.015521049499512,
+            3.5438170433044434
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "KR_Key",
+          "type": "LIGHT",
+          "location": [
+            5.809169292449951,
+            -7.889286994934082,
+            8.225183486938477
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "KR_Fill",
+          "type": "LIGHT",
+          "location": [
+            -6.24833869934082,
+            -3.870117425918579,
+            3.000262975692749
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "KR_Rim",
+          "type": "LIGHT",
+          "location": [
+            1.7899999618530273,
+            8.187390327453613,
+            8.225183486938477
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "inspect_scene",
+    "params": {},
+    "result": {
+      "frame_range": [
+        1,
+        250
+      ],
+      "fps": 24,
+      "export_formats": [
+        "glb",
+        "fbx",
+        "obj",
+        "stl",
+        "usd"
+      ],
+      "objects": [
+        {
+          "name": "Blade",
+          "type": "MESH",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            2.619999885559082,
+            2.9646058082580566,
+            0.7074134349822998
+          ],
+          "vertices": 112,
+          "faces": 113,
+          "materials": [
+            "Aubergine"
+          ]
+        },
+        {
+          "name": "KR_Camera",
+          "type": "CAMERA",
+          "location": [
+            6.954573154449463,
+            -5.015521049499512,
+            3.5438170433044434
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "KR_Key",
+          "type": "LIGHT",
+          "location": [
+            5.809169292449951,
+            -7.889286994934082,
+            8.225183486938477
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "KR_Fill",
+          "type": "LIGHT",
+          "location": [
+            -6.24833869934082,
+            -3.870117425918579,
+            3.000262975692749
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "KR_Rim",
+          "type": "LIGHT",
+          "location": [
+            1.7899999618530273,
+            8.187390327453613,
+            8.225183486938477
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "validate_mesh",
+    "params": {
+      "object": "Blade"
+    },
+    "result": [
+      {
+        "object": "Blade",
+        "vertices": 112,
+        "faces": 113,
+        "boundary_edges": 0,
+        "nonmanifold_edges_excluding_boundary": 0,
+        "degenerate_faces": 0,
+        "loose_vertices": 0,
+        "weighted_vertices": 0,
+        "total_vertices": 112
+      }
+    ]
+  },
+  {
+    "tool": "export_asset",
+    "params": {
+      "format": "obj"
+    },
+    "result": {
+      "export": "H:\\Planetera18\\.orchestrator\\worktrees\\models-implementer\\tmp\\tmpkewg9t9q\\projects\\Wasp\\jobs\\37613ad27cdb48a28ad62a10d12e87c5\\asset.obj",
+      "bytes": 9729
+    }
+  },
+  {
+    "tool": "render_preview",
+    "params": {
+      "view": "front",
+      "resolution": 256
+    },
+    "result": {
+      "image": "H:\\Planetera18\\.orchestrator\\worktrees\\models-implementer\\tmp\\tmpkewg9t9q\\projects\\Wasp\\jobs\\05cd40e9d0734db7b923be45a69374ab\\preview.png"
+    }
+  },
+  {
+    "tool": "render_preview",
+    "params": {
+      "view": "side",
+      "resolution": 256
+    },
+    "result": {
+      "image": "H:\\Planetera18\\.orchestrator\\worktrees\\models-implementer\\tmp\\tmpkewg9t9q\\projects\\Wasp\\jobs\\eb870a1f28ee47e59d99f7337482363d\\preview.png"
+    }
+  },
+  {
+    "tool": "render_preview",
+    "params": {
+      "view": "three_quarter",
+      "resolution": 256
+    },
+    "result": {
+      "image": "H:\\Planetera18\\.orchestrator\\worktrees\\models-implementer\\tmp\\tmpkewg9t9q\\projects\\Wasp\\jobs\\03601fac1b7d46f1939476ffebe6cc92\\preview.png"
+    }
+  }
+]

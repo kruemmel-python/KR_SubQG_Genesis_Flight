@@ -1,0 +1,56 @@
+{
+  "schema": "game_dev.result.v1",
+  "operation": "asset.inspect",
+  "ok": true,
+  "data": {
+    "filePath": "docs\\korsar19\\pirate_hornisse.glb",
+    "fileBytes": 144808,
+    "generator": "glTF-Transform v4.5.1",
+    "meshCount": 65,
+    "primitiveCount": 65,
+    "vertexCount": 4276,
+    "triangleCount": 2548,
+    "undrawnMeshCount": 0,
+    "undrawnPrimitiveCount": 0,
+    "undrawnTriangleCount": 0,
+    "sceneGraphFallback": false,
+    "materialCount": 8,
+    "textureCount": 0,
+    "textureResolutions": [],
+    "boundingBox": {
+      "min": [
+        -2.2624640464782715,
+        -0.6286984086036682,
+        -3.6713831424713135
+      ],
+      "max": [
+        2.2624640464782715,
+        1.0883474349975586,
+        2.598073959350586
+      ],
+      "sizeMeters": [
+        4.524928092956543,
+        1.7170458436012268,
+        6.269457101821899
+      ]
+    },
+    "boundingBoxEmpty": false,
+    "hasUVs": false,
+    "hasNormals": true,
+    "hasTangents": false,
+    "pbr": {
+      "hasBaseColorTexture": false,
+      "hasMetallicRoughnessTexture": false,
+      "hasNormalTexture": false,
+      "hasOcclusionTexture": false,
+      "hasEmissiveTexture": false
+    },
+    "animationCount": 0,
+    "hasSkin": false,
+    "warnings": [
+      "glTF reader: Missing optional extension, \"KHR_materials_emissive_strength\".",
+      "65 of 65 primitives have no TEXCOORD_0: the mesh cannot be textured or retextured until it is UV unwrapped",
+      "no base colour texture on any material: the asset is untextured and will read as flat colour"
+    ]
+  }
+}

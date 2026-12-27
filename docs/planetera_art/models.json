@@ -1,0 +1,243 @@
+{
+  "trade_hub": {
+    "radius": 8,
+    "mesh_radius": 8.0,
+    "objects": 198,
+    "attachments": {
+      "DockApproach": [
+        0.0,
+        0.0,
+        7.9459
+      ]
+    },
+    "triangles": 5864,
+    "materials": [
+      "Amber",
+      "Carbon",
+      "Ceramic",
+      "Cyan",
+      "Graphite",
+      "Ice",
+      "Ochre",
+      "Teal"
+    ]
+  },
+  "trade_rig": {
+    "radius": 7,
+    "mesh_radius": 7.0,
+    "objects": 94,
+    "attachments": {
+      "DockApproach": [
+        0.0,
+        0.0,
+        4.2932
+      ]
+    },
+    "triangles": 3336,
+    "materials": [
+      "Amber",
+      "Carbon",
+      "Ceramic",
+      "Copper",
+      "Cyan",
+      "Graphite",
+      "Ice",
+      "Ochre",
+      "Teal"
+    ]
+  },
+  "trade_post": {
+    "radius": 5,
+    "mesh_radius": 5.0,
+    "objects": 73,
+    "attachments": {
+      "DockApproach": [
+        0.0,
+        0.0,
+        3.3865
+      ]
+    },
+    "triangles": 2204,
+    "materials": [
+      "Amber",
+      "Carbon",
+      "Ceramic",
+      "Cyan",
+      "Graphite",
+      "Ice",
+      "Ochre",
+      "Solar",
+      "Teal"
+    ]
+  },
+  "pirate_barge": {
+    "radius": 5.4,
+    "mesh_radius": 5.4,
+    "objects": 62,
+    "attachments": {
+      "Drive": [
+        -2.0891,
+        0.0,
+        3.8491
+      ],
+      "Muzzle": [
+        -1.8739,
+        0.1583,
+        -5.0266
+      ],
+      "Drive.001": [
+        2.0891,
+        0.0,
+        3.8491
+      ],
+      "Muzzle.001": [
+        1.8739,
+        0.1583,
+        -5.0266
+      ]
+    },
+    "triangles": 2152,
+    "materials": [
+      "Aubergine",
+      "Carbon",
+      "Citrine",
+      "Flare",
+      "Graphite",
+      "Ochre",
+      "Sulfur"
+    ]
+  },
+  "pirate_wasp": {
+    "radius": 3.8,
+    "mesh_radius": 3.8,
+    "objects": 42,
+    "attachments": {
+      "Drive": [
+        -0.6428,
+        0.0,
+        3.1016
+      ],
+      "Muzzle": [
+        -1.3569,
+        0.1275,
+        -1.5304
+      ],
+      "Drive.001": [
+        0.6428,
+        0.0,
+        3.1016
+      ],
+      "Muzzle.001": [
+        1.3569,
+        0.1275,
+        -1.5304
+      ]
+    },
+    "triangles": 1912,
+    "materials": [
+      "Aubergine",
+      "Aubergine.001",
+      "Aubergine.002",
+      "Carbon",
+      "Citrine",
+      "Flare",
+      "Graphite",
+      "Ochre",
+      "Sulfur",
+      "Wine"
+    ]
+  },
+  "cargo_food": {
+    "radius": 1,
+    "mesh_radius": 1.0,
+    "objects": 24,
+    "attachments": {},
+    "triangles": 688,
+    "materials": [
+      "Ceramic",
+      "Graphite",
+      "Leaf",
+      "Lime"
+    ]
+  },
+  "cargo_ore": {
+    "radius": 1,
+    "mesh_radius": 1.0,
+    "objects": 27,
+    "attachments": {},
+    "triangles": 916,
+    "materials": [
+      "Ceramic",
+      "Copper",
+      "Graphite",
+      "Ochre"
+    ]
+  },
+  "cargo_gas": {
+    "radius": 1,
+    "mesh_radius": 1.0,
+    "objects": 18,
+    "attachments": {},
+    "triangles": 728,
+    "materials": [
+      "Amber",
+      "Carbon",
+      "Ceramic",
+      "Cyan",
+      "Flare",
+      "Graphite",
+      "Solar"
+    ]
+  },
+  "cargo_tech": {
+    "radius": 1,
+    "mesh_radius": 1.0,
+    "objects": 33,
+    "attachments": {},
+    "triangles": 924,
+    "materials": [
+      "Ceramic",
+      "Cyan",
+      "Graphite",
+      "Ice",
+      "Solar"
+    ]
+  },
+  "trade_hub_lod": {
+    "radius": 8,
+    "mesh_radius": 5.9171,
+    "objects": 21,
+    "attachments": {},
+    "triangles": 684,
+    "materials": [
+      "Ceramic",
+      "Graphite",
+      "Teal"
+    ]
+  },
+  "trade_rig_lod": {
+    "radius": 7,
+    "mesh_radius": 6.8401,
+    "objects": 9,
+    "attachments": {},
+    "triangles": 412,
+    "materials": [
+      "Ceramic",
+      "Graphite",
+      "Ochre"
+    ]
+  },
+  "trade_post_lod": {
+    "radius": 5,
+    "mesh_radius": 4.9515,
+    "objects": 6,
+    "attachments": {},
+    "triangles": 264,
+    "materials": [
+      "Ceramic",
+      "Graphite",
+      "Ochre",
+      "Solar"
+    ]
+  }
+}

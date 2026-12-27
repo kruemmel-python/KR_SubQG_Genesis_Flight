@@ -30,7 +30,7 @@ if(!fleetBench||totalFrames==1){
     for(auto& e:world.enemies)e.destroyed=true;
     if(pose==11){shop.enter();shop.angle=142;}
     if(pose==15){
-        gameplay::Projectile hit{};
+        v7::Projectile hit{};
         hit.active=true;hit.ownerId=0;hit.damage=12;hit.maxLife=1;
         hit.px=base.x;hit.py=base.y;hit.pz=base.z-11;hit.vz=240;
         pilot.invulnerable=false;

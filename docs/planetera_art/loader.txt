@@ -1,0 +1,12 @@
+PASS trade_hub tris=5864 materials=8 us=89486
+PASS trade_rig tris=3336 materials=9 us=46559
+PASS trade_post tris=2204 materials=9 us=30050
+PASS pirate_barge tris=2152 materials=7 us=32483
+PASS pirate_wasp tris=1912 materials=10 us=34341
+PASS cargo_food tris=688 materials=4 us=10692
+PASS cargo_ore tris=916 materials=4 us=15017
+PASS cargo_gas tris=728 materials=7 us=10340
+PASS cargo_tech tris=924 materials=5 us=11600
+PASS trade_hub_lod tris=684 materials=3 us=9919
+PASS trade_rig_lod tris=412 materials=3 us=6336
+PASS trade_post_lod tris=264 materials=4 us=4849

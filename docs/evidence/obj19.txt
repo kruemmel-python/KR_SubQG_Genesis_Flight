@@ -1,0 +1,5 @@
+PASS pirate_wespe 1740 triangles 964 vertices 1 guns
+PASS pirate_hornisse 2548 triangles 1404 vertices 3 guns
+PASS pirate_jagdfalke 2252 triangles 1264 vertices 4 guns
+PASS pirate_belagerer 3668 triangles 2024 vertices 4 guns
+PASS pirate_dreadnought 5624 triangles 3132 vertices 11 guns

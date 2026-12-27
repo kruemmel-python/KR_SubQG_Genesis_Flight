@@ -27,7 +27,7 @@ struct RenderBridge {
         }
         x=128*(1+x)-.5;y=128*(1+y)-.5;
         int ix=int(std::floor(x)),iy=int(std::floor(y));
-        float invDist=1.f/float(std::max(1.,vec3_len(v)));
+        float invDist=1.f/float(std::max(1.,v3_len(v)));
         for(int j=0;j<2;j++)for(int i=0;i<2;i++){
             int u=ix+i,t=iy+j;
             float w=float((1.-std::abs(x-u))*(1.-std::abs(y-t)))*opacity*.008f;
@@ -81,7 +81,7 @@ struct RenderBridge {
             if(enabled&&(required||renderer!="AMD Radeon(TM) Graphics")){
                 auto file=fs::path(SDL_GetBasePath())/"GenesisDXR.dll";
                 library=LoadLibraryW(file.c_str());
-                if(library)dispatch=(Dispatch)GetProcAddress(library,"traceFrame17");
+                if(library)dispatch=(Dispatch)GetProcAddress(library,"traceFrame16");
             }
             if(!dispatch)std::cout<<"PATH_BACKEND OpenGL\n";
         }

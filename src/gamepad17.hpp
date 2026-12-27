@@ -5,7 +5,7 @@ struct Gamepad17 {
     bool enabled=false,armed=false,modifier=false;
     bool startHeld=false,helpUsed=false,backUsed=false;
     void resetButtons(){armed=modifier=startHeld=helpUsed=backUsed=false;}
-    enum Page { Flight, Menu, Orders, Chart, Hangar, Photo, Radio };
+    enum Page { Flight, Menu, Orders, Chart, Hangar, Photo, Radio, Trade };
     bool nintendo() const {
         return dev&&SDL_GetGamepadButtonLabel(dev,SDL_GAMEPAD_BUTTON_SOUTH)==SDL_GAMEPAD_BUTTON_LABEL_B;
     }
@@ -55,9 +55,10 @@ struct Gamepad17 {
             {SDLK_RETURN,SDLK_ESCAPE,SDLK_E,SDLK_X,0,0,SDLK_TAB,0,0,SDLK_A,SDLK_D,SDLK_UP,SDLK_DOWN,SDLK_LEFT,SDLK_RIGHT},
             {SDLK_F8,SDLK_ESCAPE,0,0,0,0,SDLK_ESCAPE,0,0,0,0,0,0,0,0},
             {SDLK_RETURN,SDLK_ESCAPE,0,0,0,0,SDLK_ESCAPE,0,0,0,0,SDLK_UP,SDLK_DOWN,SDLK_LEFT,SDLK_RIGHT},
-            {SDLK_B,SDLK_ESCAPE,SDLK_2,SDLK_F8,0,0,SDLK_F10,0,0,0,0,SDLK_F5,SDLK_F7,SDLK_V,SDLK_N}
+            {SDLK_RETURN,SDLK_ESCAPE,SDLK_S,SDLK_T,0,0,SDLK_ESCAPE,0,0,SDLK_Q,SDLK_E,SDLK_UP,SDLK_DOWN,SDLK_LEFT,SDLK_RIGHT},
+            {SDLK_B,SDLK_ESCAPE,SDLK_2,SDLK_F8,0,0,SDLK_F10,0,SDLK_6,SDLK_7,SDLK_4,SDLK_F5,SDLK_F7,SDLK_V,SDLK_N}
         };
-        return b>=0&&b<15?keys[page==Flight&&shift?7:int(page)][b]:0;
+        return b>=0&&b<15?keys[page==Flight&&shift?8:int(page)][b]:0;
     }
     void event(SDL_Event& e,Page page,bool session=false){
         if(e.type==SDL_EVENT_GAMEPAD_ADDED||e.type==SDL_EVENT_GAMEPAD_REMOVED){refresh();return;}
@@ -173,7 +174,7 @@ struct Gamepad17 {
            !press(plus,true,SDLK_TAB,Hangar)||!press(plus,false,0,Hangar))return false;
         std::cout<<"PAD_HELP PASS Capture/Home, Capture + scan, single Back in menu and flight, both press and release orders, pause, scan, hangar\n";
         SDL_DetachVirtualJoystick(testId);refresh();
-        return hit&&!dev&&key(Hangar,2,false)==SDLK_E&&key(Chart,3,false)==SDLK_N&&
+        return hit&&!dev&&key(Flight,10,true)==SDLK_4&&key(Trade,2,false)==SDLK_S&&key(Hangar,2,false)==SDLK_E&&key(Chart,3,false)==SDLK_N&&
             key(Radio,13,false)==SDLK_LEFT&&key(Radio,14,false)==SDLK_RIGHT&&key(Orders,0,false)==SDLK_RETURN&&key(Flight,0,true)==SDLK_B&&key(Photo,0,false)==SDLK_F8;
     }
 };

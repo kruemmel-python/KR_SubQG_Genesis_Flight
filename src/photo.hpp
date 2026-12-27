@@ -82,13 +82,13 @@ void main(){gl_FragColor=texelFetch(uInput,ivec2(gl_FragCoord.xy),0);}
     }
     Vec3 lastEye{},lastForward{},lastRight{};
     void camera(Vec3 eye,Vec3 forward,Vec3 right){
-        if(vec3_len(eye-lastEye)>40 || vec3_len(forward-lastForward)>.4 || vec3_len(right-lastRight)>.4)age=0;
+        if(v3_len(eye-lastEye)>40 || v3_len(forward-lastForward)>.4 || v3_len(right-lastRight)>.4)age=0;
         p_glUseProgram(resolve);
-        Vec3 up=vec3_cross(lastRight,lastForward);
+        Vec3 up=v3_cross(lastRight,lastForward);
         auto previous=[&](const char* name,Vec3 v){
-            p_glUniform3f(p_glGetUniformLocation(resolve,name),vec3_dot(v,lastRight),vec3_dot(v,up),vec3_dot(v,lastForward));
+            p_glUniform3f(p_glGetUniformLocation(resolve,name),v3_dot(v,lastRight),v3_dot(v,up),v3_dot(v,lastForward));
         };
-        previous("uDx",right);previous("uDy",vec3_cross(right,forward));
+        previous("uDx",right);previous("uDy",v3_cross(right,forward));
         previous("uDz",forward);previous("uOffset",eye-lastEye);
         RayTree::active(0x84C6);glBindTexture(GL_TEXTURE_2D,sky);RayTree::active(0x84C0);
         RayTree::setInt(p_glGetUniformLocation(resolve,"uSky"),6);

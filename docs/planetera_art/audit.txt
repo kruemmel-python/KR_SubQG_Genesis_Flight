@@ -1,0 +1,12 @@
+PASS trade_hub         5864 triangles   r=8.0000   8 materials
+PASS trade_rig         3336 triangles   r=7.0000   9 materials
+PASS trade_post        2204 triangles   r=5.0000   9 materials
+PASS pirate_barge      2152 triangles   r=5.4000   7 materials
+PASS pirate_wasp       1912 triangles   r=3.8000   10 materials
+PASS cargo_food         688 triangles   r=1.0000   4 materials
+PASS cargo_ore          916 triangles   r=1.0000   4 materials
+PASS cargo_gas          728 triangles   r=1.0000   7 materials
+PASS cargo_tech         924 triangles   r=1.0000   5 materials
+PASS trade_hub_lod      684 triangles   r=5.9171   3 materials
+PASS trade_rig_lod      412 triangles   r=6.8401   3 materials
+PASS trade_post_lod     264 triangles   r=4.9515   4 materials

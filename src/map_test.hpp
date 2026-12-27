@@ -25,7 +25,7 @@ if(totalFrames==6)ok=world.map_index()==world.selectedTarget&&press(SDLK_M);
 if(totalFrames==7){ok=!world.mapOpen&&world.navTargets[world.selectedTarget].id=="PL-01-1";key(SDLK_N);}
 if(totalFrames==8){
     auto& goal=world.navTargets[world.selectedTarget];
-    double distance=vec3_len(world.ship.pos-goal.pos);
+    double distance=v3_len(world.ship.pos-goal.pos);
     auto file=rootDir/"saves"/"map_test.subqgsave";
     ok=distance>world.bodies[goal.bodyIdx].radius&&distance<goal.safeDist+60&&world.save_state(file);
     world.selectedTarget=0;
@@ -55,7 +55,7 @@ if(totalFrames==13){
     }
 }
 if(totalFrames==14){
-    ok=world.missionOpen && world.missions.at(2).status==gameplay::MissionStatus::ACTIVE
+    ok=world.missionOpen && world.missions.at(2).status==v7::MissionStatus::ACTIVE
         && world.navTargets.at(world.selectedTarget).id=="PL-02-2";
     if(ok){std::cout<<"MAP_TEST PASS SDL mouse keyboard jump save reload mission scale="<<world.uiScaleIdx<<" pixelRatio="<<pixelX<<"\n";running=false;}
 }

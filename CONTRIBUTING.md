@@ -1,4 +1,4 @@
-# Beiträge zu Genesis Flight V17
+# Beiträge zu Genesis Flight V19
 
 1. Erstelle einen Branch für eine klar abgegrenzte Änderung.
 2. Führe den [Build](docs/BUILD.md) mit `-Test` aus. Bei Grafik-, Steuerungs- oder Navigationsänderungen zusätzlich `-GraphicsTest` in einer interaktiven Windows-Sitzung ausführen.
