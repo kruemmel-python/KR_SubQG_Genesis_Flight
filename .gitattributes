@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.kr text
+*.obj text
+*.mtl text
+*.hpp text
+*.glsl text
+*.wav binary
+*.png binary
+*.pdf binary
+*.blend binary
